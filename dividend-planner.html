@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>법인 배당 설계 — 배당가능이익 · 주주별 배당 · 원천세 · 건강보험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --ink:#10231C;
+  --ink-2:#3D5249;
+  --ink-3:#6E837A;
+  --green:#1B6B4C;
+  --green-deep:#0E4230;
+  --green-soft:#5FA383;
+  --wash:#EDF3EF;
+  --wash-2:#F6F9F7;
+  --paper:#FBFBF9;
+  --rule:#D6DED8;
+  --rule-2:#E9EEEB;
+  --amber:#996013;
+  --amber-bg:#FDF6E7;
+  --red:#93291E;
+  --red-bg:#FBEFED;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,monospace;
+  --serif:'Gowun Batang',serif;
+  --sans:'Pretendard','Pretendard Variable',-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 90px}
+
+/* ── header ─────────────────────────────── */
+.masthead{border-bottom:2px solid var(--green-deep);padding:30px 0 16px;margin-bottom:26px}
+.mast-eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  color:var(--green);text-transform:uppercase;margin-bottom:10px
+}
+.mast-title{
+  font-family:var(--serif);font-size:33px;font-weight:700;letter-spacing:-.01em;line-height:1.25
+}
+.mast-title em{font-style:normal;color:var(--green)}
+.mast-sub{color:var(--ink-3);font-size:13.5px;margin-top:8px;max-width:64ch}
+.mast-tools{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+
+/* ── layout ─────────────────────────────── */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:34px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr;gap:26px}}
+
+/* ── step blocks ────────────────────────── */
+.step{margin-bottom:34px}
+.step-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:18px}
+.step-no{
+  font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;background:var(--green);
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex:0 0 22px;align-self:center
+}
+.step-name{font-family:var(--serif);font-size:20px;font-weight:700}
+.step-note{font-size:12px;color:var(--ink-3);margin-left:auto;font-family:var(--mono)}
+
+/* ── fields ─────────────────────────────── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.field label .hint{font-weight:400;color:var(--ink-3);font-size:11.5px;margin-left:5px}
+.money-wrap{position:relative}
+input[type=text],input[type=date],input[type=number],select{
+  width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:5px;
+  background:#fff;font-family:var(--sans);font-size:14.5px;color:var(--ink)
+}
+input.money{font-family:var(--mono);text-align:right;padding-right:32px;font-size:14.5px}
+.won{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:12.5px;pointer-events:none}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--green-soft);outline-offset:1px}
+.readout{font-family:var(--mono);font-size:11.5px;color:var(--green);margin-top:4px;min-height:15px;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+
+/* ── segmented toggle ───────────────────── */
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{
+  flex:1;padding:11px 8px;border:0;background:#fff;cursor:pointer;
+  font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink-3);
+  border-right:1px solid var(--rule-2);transition:.14s
+}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.seg-desc{font-size:12.5px;color:var(--ink-3);margin-top:8px;line-height:1.55}
+
+/* ── buttons ────────────────────────────── */
+.btn{
+  border:1px solid var(--green);background:#fff;color:var(--green);
+  padding:8px 15px;border-radius:5px;font-family:var(--sans);font-size:13px;font-weight:600;
+  cursor:pointer;transition:.14s
+}
+.btn:hover{background:var(--wash)}
+.btn-solid{background:var(--green);color:#fff}
+.btn-solid:hover{background:var(--green-deep)}
+.btn-ghost{border-color:var(--rule);color:var(--ink-3)}
+.btn-ghost:hover{background:var(--wash-2)}
+.btn-sm{padding:4px 9px;font-size:12px}
+
+/* ── shareholder table ──────────────────── */
+.sh-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table.sh{width:100%;border-collapse:collapse;min-width:780px}
+table.sh th{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--ink-3);
+  font-weight:500;text-align:left;padding:0 6px 7px;border-bottom:1px solid var(--rule);white-space:nowrap
+}
+table.sh td{padding:5px 6px;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+table.sh input,table.sh select{padding:6px 8px;font-size:13.5px}
+table.sh input.money{padding-right:8px}
+.chk{display:flex;align-items:center;justify-content:center}
+.chk input{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.rm{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:17px;line-height:1;padding:2px 5px;border-radius:4px}
+.rm:hover{color:var(--red);background:var(--red-bg)}
+.sh-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.ratio-sum{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+.ratio-sum b{color:var(--green)}
+.ratio-sum.bad b{color:var(--red)}
+
+/* ── panel (right rail) ─────────────────── */
+.rail{position:sticky;top:20px}
+@media(max-width:960px){.rail{position:static}}
+.panel{border:1px solid var(--rule);border-radius:8px;background:#fff;overflow:hidden;margin-bottom:18px}
+.panel-head{
+  background:var(--green-deep);color:#fff;padding:12px 16px;
+  font-family:var(--serif);font-size:15.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center
+}
+.panel-head small{font-family:var(--mono);font-size:10.5px;font-weight:400;opacity:.72;letter-spacing:.04em}
+.panel-body{padding:16px}
+
+/* ── gauge ──────────────────────────────── */
+.gauge-row{display:grid;grid-template-columns:78px 1fr;gap:16px;align-items:stretch}
+.gauge{width:78px;height:250px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;position:relative;background:var(--wash-2)}
+.gseg{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:#fff;overflow:hidden}
+.gline{position:absolute;left:-1px;right:-1px;height:0;border-top:2px dashed #fff}
+.gline span{position:absolute;right:2px;top:2px;font-family:var(--mono);font-size:8.5px;color:#fff}
+.gkey{display:flex;flex-direction:column;justify-content:center;gap:7px}
+.gkey-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.gkey-sw{width:11px;height:11px;border-radius:2px;flex:0 0 11px}
+.gkey-label{color:var(--ink-2)}
+.gkey-val{margin-left:auto;font-family:var(--mono);font-size:12px}
+
+/* ── result lines ───────────────────────── */
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px dotted var(--rule)}
+.line:last-child{border-bottom:0}
+.line-k{font-size:13px;color:var(--ink-2)}
+.line-k small{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+.line-v{font-family:var(--mono);font-size:14px;font-weight:500;white-space:nowrap}
+.line.total{border-top:1.5px solid var(--ink);border-bottom:0;margin-top:6px;padding-top:10px}
+.line.total .line-k{font-weight:700;font-size:14px}
+.line.total .line-v{font-size:17px;font-weight:600;color:var(--green-deep)}
+.neg{color:var(--red)}
+
+/* ── result cards per shareholder ───────── */
+.sh-card{border:1px solid var(--rule);border-radius:8px;margin-bottom:14px;overflow:hidden;background:#fff}
+.sh-card-head{
+  display:flex;align-items:center;gap:9px;padding:11px 15px;background:var(--wash);
+  border-bottom:1px solid var(--rule-2);flex-wrap:wrap
+}
+.sh-nm{font-family:var(--serif);font-size:16px;font-weight:700}
+.sh-meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.sh-amt{margin-left:auto;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--green-deep)}
+.tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.03em;padding:2px 7px;border-radius:99px;
+  border:1px solid currentColor;white-space:nowrap
+}
+.tag.minor{color:var(--amber)}
+.tag.sep{color:var(--green)}
+.tag.comp{color:var(--red)}
+.sh-card-body{padding:13px 15px 15px}
+.subhead{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;color:var(--ink-3);
+  text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--rule-2)
+}
+.subhead:first-child{margin-top:0}
+
+/* ── callouts ───────────────────────────── */
+.note{border-left:3px solid var(--green);background:var(--wash-2);padding:10px 13px;font-size:12.5px;line-height:1.62;border-radius:0 5px 5px 0;margin-top:10px;color:var(--ink-2)}
+.note.warn{border-color:var(--amber);background:var(--amber-bg);color:#5C3A08}
+.note.stop{border-color:var(--red);background:var(--red-bg);color:#5E1A12}
+.note b{color:inherit}
+.note code{font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.05);padding:1px 4px;border-radius:3px}
+
+/* ── schedule ───────────────────────────── */
+.sched{list-style:none}
+.sched li{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule-2);align-items:start}
+.sched li:last-child{border-bottom:0}
+.sched-d{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--green-deep)}
+.sched-d small{display:block;font-size:10px;color:var(--ink-3);font-weight:400;letter-spacing:.04em}
+.sched-t{font-size:13.5px;font-weight:600;margin-bottom:2px}
+.sched-b{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+
+/* ── checklist ──────────────────────────── */
+.check{list-style:none;font-size:13px}
+.check li{padding:6px 0 6px 22px;position:relative;color:var(--ink-2);border-bottom:1px dotted var(--rule-2)}
+.check li:last-child{border-bottom:0}
+.check li::before{content:'☐';position:absolute;left:2px;top:6px;color:var(--green);font-size:13px}
+
+/* ── legal footer ───────────────────────── */
+.refs{margin-top:44px;border-top:1px solid var(--rule);padding-top:20px}
+.refs h3{font-family:var(--serif);font-size:15px;margin-bottom:10px}
+.refs ul{list-style:none;columns:2;column-gap:30px;font-size:12px;color:var(--ink-2)}
+@media(max-width:700px){.refs ul{columns:1}}
+.refs li{padding:3px 0;break-inside:avoid}
+.refs li b{font-family:var(--mono);font-size:11px;color:var(--green);margin-right:5px}
+.stamp{margin-top:22px;font-size:11.5px;color:var(--ink-3);line-height:1.7;border-top:1px solid var(--rule-2);padding-top:14px}
+
+/* ── print ──────────────────────────────── */
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff;font-size:10.5pt}
+  .wrap{max-width:none;padding:0}
+  .no-print{display:none!important}
+  .grid{grid-template-columns:1fr;gap:0}
+  .rail{position:static}
+  .panel,.sh-card,.step{break-inside:avoid;page-break-inside:avoid}
+  .panel-head{background:#0E4230!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .gseg,.step-no,.gkey-sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  input,select{border-color:#ccc!important}
+  .masthead{padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="mast-eyebrow">원제우세무사사무소 · 법인 배당 설계</div>
+  <h1 class="mast-title">배당가능이익부터 <em>원천세 납부일</em>까지</h1>
+  <p class="mast-sub">상법상 배당한도를 먼저 확정하고, 주주별 배당금·원천징수세액·건강보험 파급효과·신고납부 일정을 한 장으로 정리합니다. 상담 자리에서 그대로 출력해 드릴 수 있습니다.</p>
+  <div class="mast-tools no-print">
+    <button class="btn btn-solid" onclick="window.print()">인쇄 / PDF 저장</button>
+    <button class="btn btn-ghost" id="btnSample">예시값 채우기</button>
+    <button class="btn btn-ghost" id="btnReset">초기화</button>
+  </div>
+</header>
+
+<div class="grid">
+<main>
+
+<!-- STEP 1 -->
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">1</span>
+    <h2 class="step-name">배당 유형</h2>
+    <span class="step-note">상법 §462 · §462의3</span>
+  </div>
+  <div class="seg" role="group" aria-label="배당 유형">
+    <button type="button" id="tRegular" aria-pressed="true">정기배당 (결산배당)</button>
+    <button type="button" id="tInterim" aria-pressed="false">중간배당</button>
+  </div>
+  <p class="seg-desc" id="typeDesc"></p>
+  <div id="interimCheck" style="display:none">
+    <div class="note warn">
+      <b>중간배당 요건 점검</b> — 아래가 모두 충족되어야 합니다.
+      <ul class="check" style="margin-top:6px">
+        <li>연 1회의 결산기를 정한 회사일 것</li>
+        <li>정관에 중간배당 근거 규정이 있을 것</li>
+        <li>영업연도 중 1회에 한하여, 이사회 결의로 할 것 (이사회 없는 소규모회사는 주주총회 결의)</li>
+        <li>당해 결산기에 배당가능이익이 없을 우려가 있으면 중간배당을 하지 말 것 (상법 §462의3④ 이사 배상책임)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">2</span>
+    <h2 class="step-name">배당가능이익 산출</h2>
+    <span class="step-note" id="baseNote">재무상태표 기준</span>
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="netAsset">순자산액 <span class="hint" id="lblNet">(자산총계 − 부채총계)</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="netAsset" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roNetAsset"></div>
+    </div>
+    <div class="field">
+      <label for="capital">자본금</label>
+      <div class="money-wrap"><input type="text" class="money" id="capital" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roCapital"></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="capRes">자본준비금 <span class="hint">기적립액</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="capRes" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roCapRes"></div>
+    </div>
+    <div class="field">
+      <label for="ernRes">이익준비금 <span class="hint">기적립액</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="ernRes" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roErnRes"></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="field" id="fUnreal">
+      <label for="unreal">미실현이익 <span class="hint">상법 §462① 4호 차감항목</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="unreal" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roUnreal"></div>
+    </div>
+    <div class="field" id="fPrior" style="display:none">
+      <label for="priorDiv">직전 정기주총 배당결정액 <span class="hint">중간배당 차감항목</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="priorDiv" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roPriorDiv"></div>
+    </div>
+  </div>
+
+  <div class="note" id="reserveNote"></div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">3</span>
+    <h2 class="step-name">배당총액과 주주</h2>
+    <span class="step-note">지분율 · 미성년 · 건강보험 자격</span>
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="totalDiv">배당총액 <span class="hint">금전배당 기준</span></label>
+      <div class="money-wrap"><input type="text" class="money" id="totalDiv" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+      <div class="readout" id="roTotalDiv"></div>
+    </div>
+    <div class="field">
+      <label for="resDate" id="lblResDate">배당결의일 <span class="hint">정기주주총회일</span></label>
+      <input type="date" id="resDate">
+      <div class="readout" id="roPayDate"></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>배분 방식</label>
+    <div class="seg" role="group" aria-label="배분 방식">
+      <button type="button" id="mProrata" aria-pressed="true">지분율대로 안분</button>
+      <button type="button" id="mManual" aria-pressed="false">주주별 직접입력 (차등배당)</button>
+    </div>
+  </div>
+
+  <div class="sh-scroll">
+    <table class="sh">
+      <thead>
+        <tr>
+          <th style="width:15%">주주</th>
+          <th style="width:12%">관계</th>
+          <th style="width:9%">지분율 %</th>
+          <th style="width:7%">미성년</th>
+          <th style="width:13%">건강보험 자격</th>
+          <th style="width:14%">기타 금융소득(연)</th>
+          <th style="width:14%">그 밖의 종합소득금액</th>
+          <th style="width:14%" id="thAmt">배당금액</th>
+          <th style="width:3%"></th>
+        </tr>
+      </thead>
+      <tbody id="shBody"></tbody>
+    </table>
+  </div>
+  <div class="sh-foot">
+    <button class="btn btn-sm no-print" id="btnAddSh">＋ 주주 추가</button>
+    <span class="ratio-sum" id="ratioSum"></span>
+  </div>
+  <div id="shWarn"></div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">4</span>
+    <h2 class="step-name">주주별 세금 · 건강보험</h2>
+    <span class="step-note">원천징수 15.4% · 금융소득 종합과세</span>
+  </div>
+  <div id="shResults"></div>
+</section>
+
+<!-- STEP 5 -->
+<section class="step">
+  <div class="step-head">
+    <span class="step-no">5</span>
+    <h2 class="step-name">원천세 신고 · 납부 일정</h2>
+    <span class="step-note">소득세법 §128 · §131 · §164</span>
+  </div>
+  <ul class="sched" id="schedList"></ul>
+  <div class="note" id="schedNote"></div>
+</section>
+
+<div class="refs">
+  <h3>적용 근거</h3>
+  <ul>
+    <li><b>상법 §462①</b> 배당가능이익 = 순자산액 − (자본금 + 그 결산기까지 적립된 자본준비금·이익준비금 + 그 결산기에 적립하여야 할 이익준비금 + 미실현이익)</li>
+    <li><b>상법 §462의3</b> 중간배당 — 연 1회 결산기 회사가 정관에 정한 경우 영업연도 중 1회, 이사회 결의로 가능. 한도는 직전 결산기 기준</li>
+    <li><b>상법 §458</b> 이익준비금 — 자본금의 1/2에 달할 때까지 매 결산기 금전배당액의 1/10 이상 적립</li>
+    <li><b>소득세법 §17①1</b> 내국법인으로부터 받는 이익·잉여금의 배당은 배당소득</li>
+    <li><b>소득세법 §17③</b> 배당가산(Gross-up) 100분의 10 — 종합과세되는 배당분에 한함</li>
+    <li><b>소득세법 §14③6, §62</b> 금융소득 2,000만원 이하 분리과세, 초과 시 종합과세 및 비교과세</li>
+    <li><b>소득세법 §129①2</b> 배당소득 원천징수세율 14% (지방소득세 1.4% 별도, 지방세법 §103의13)</li>
+    <li><b>소득세법 §131①</b> 잉여금 처분에 따른 배당을 처분 결정일부터 3개월이 되는 날까지 미지급 시 그 날에 지급한 것으로 의제. 11.1~12.31 결의분은 다음 연도 2월 말일</li>
+    <li><b>소득세법 §128</b> 원천징수세액은 징수일이 속하는 달의 다음 달 10일까지 납부 (반기납부 승인자는 특례)</li>
+    <li><b>소득세법 §164</b> 배당소득 지급명세서는 지급일이 속하는 과세기간의 다음 연도 2월 말일까지 제출</li>
+    <li><b>국민건강보험법 시행령 §41·§44, 시행규칙 별표1의2</b> 피부양자 소득요건(합산소득 연 2,000만원 이하, 금융소득은 연 1,000만원 초과 시 전액 합산), 2026년 보험료율 7.19%, 지역 재산보험료부과점수당 211.5원</li>
+    <li><b>국민건강보험법 §71</b> 직장가입자 보수 외 소득 연 2,000만원 초과분에 소득월액보험료 부과</li>
+    <li><b>노인장기요양보험법 시행령</b> 2026년 장기요양보험료율 0.9448% (건강보험료의 약 13.14%)</li>
+    <li><b>국민연금법 §3①5</b> 기준소득월액은 근로·사업소득 기준 — 배당소득은 연금보험료 산정에 반영되지 않음</li>
+    <li><b>상증세법 §41의2</b> 초과배당에 따른 이익의 증여 — 지분율과 다르게 배당 시 검토</li>
+  </ul>
+  <p class="stamp">
+    본 산출표는 입력값에 기초한 <b>사전 검토용 추정치</b>입니다. 종합소득세는 각 주주의 다른 소득·공제 내역에 따라, 건강보험료는 재산·자동차·세대구성 및 부과 시점(전년도 소득이 당해 11월 부과에 반영)에 따라 실제와 달라질 수 있습니다.
+    확정 판단은 결산 확정 재무제표, 정관, 주주명부 및 국민건강보험공단 자격 조회를 거쳐 이루어집니다.
+  </p>
+</div>
+
+</main>
+
+<!-- ── RIGHT RAIL ─────────────────────────── -->
+<aside class="rail">
+  <div class="panel">
+    <div class="panel-head">배당한도 <small id="limitBasis">상법 §462①</small></div>
+    <div class="panel-body">
+      <div class="gauge-row">
+        <div class="gauge" id="gauge"></div>
+        <div class="gkey" id="gkey"></div>
+      </div>
+      <div id="limitLines" style="margin-top:14px"></div>
+      <div id="limitVerdict"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">원천징수 합계 <small>14% + 1.4%</small></div>
+    <div class="panel-body" id="whtBox"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">주의 신호</div>
+    <div class="panel-body" id="flagBox"></div>
+  </div>
+</aside>
+</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   상수 — 2026년 기준
+   ══════════════════════════════════════════ */
+const RATE_WHT      = 0.14;      // 배당소득 원천징수세율 (소법 §129①2)
+const RATE_LOCAL    = 0.10;      // 지방소득세 = 소득세의 10%
+const FIN_THRESHOLD = 20000000;  // 금융소득 종합과세 기준
+const GROSSUP_RATE  = 0.10;      // 배당가산율 (소법 §17③)
+const NHIS_RATE     = 0.0719;    // 2026년 건강보험료율
+const LTC_OF_NHIS   = 0.9448/7.19; // 장기요양 = 건보료 × 13.1405%
+const DEP_INCOME_CAP= 20000000;  // 피부양자 합산소득 기준
+const DEP_FIN_CAP   = 10000000;  // 금융소득 전액합산 기준
+const EMP_EXTRA_CAP = 20000000;  // 직장가입자 보수외소득 기준
+const BASIC_DEDUCT  = 1500000;   // 기본공제 1인 (가정)
+
+// 소득세 기본세율 (소법 §55) — [상한, 세율, 누진공제]
+const BRACKETS = [
+  [14000000, .06, 0],
+  [50000000, .15, 1260000],
+  [88000000, .24, 5760000],
+  [150000000,.35, 15440000],
+  [300000000,.38, 19940000],
+  [500000000,.40, 25940000],
+  [1000000000,.42,35940000],
+  [Infinity, .45, 65940000]
+];
+function incomeTax(base){
+  if(base<=0) return 0;
+  for(const [cap,rate,ded] of BRACKETS){ if(base<=cap) return Math.floor(base*rate-ded); }
+  return 0;
+}
+
+/* ── 유틸 ── */
+const $ = s=>document.querySelector(s);
+const won = n => (Math.round(n)||0).toLocaleString('ko-KR')+'원';
+const wonS= n => (Math.round(n)||0).toLocaleString('ko-KR');
+function korMoney(n){
+  n = Math.round(n||0);
+  if(!n) return '';
+  const neg = n<0; n=Math.abs(n);
+  const eok = Math.floor(n/100000000), man = Math.floor((n%100000000)/10000), rest = n%10000;
+  let s='';
+  if(eok) s+=eok.toLocaleString('ko-KR')+'억 ';
+  if(man) s+=man.toLocaleString('ko-KR')+'만 ';
+  if(rest) s+=rest.toLocaleString('ko-KR');
+  return (neg?'−':'')+s.trim()+'원';
+}
+const num = el => Number(String(el.value).replace(/[^0-9.-]/g,''))||0;
+function fmtInput(el){
+  const raw = String(el.value).replace(/[^0-9]/g,'');
+  el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+}
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ const x=new Date(d); const day=x.getDate(); x.setMonth(x.getMonth()+n); if(x.getDate()<day) x.setDate(0); return x; }
+function endOfMonth(y,m){ return new Date(y,m+1,0); }
+function fdate(d){ return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0'); }
+function nextMonth10(d){
+  let y=d.getFullYear(), m=d.getMonth()+1;
+  if(m>11){ y++; m=0; }
+  return new Date(y,m,10);
+}
+
+/* ══════════════════════════════════════════
+   상태
+   ══════════════════════════════════════════ */
+let TYPE = 'regular';      // regular | interim
+let MODE = 'prorata';      // prorata | manual
+let SH = [];               // 주주 배열
+let uid = 0;
+
+function newSh(o={}){
+  return Object.assign({
+    id:++uid, name:'', rel:'대표이사', ratio:0, minor:false,
+    nhis:'직장', otherFin:0, otherInc:0, amount:0
+  },o);
+}
+
+/* ══════════════════════════════════════════
+   주주 행 렌더
+   ══════════════════════════════════════════ */
+const RELS = ['대표이사','배우자','자녀','부모','임원','기타 개인','법인주주'];
+const NHIS_OPTS = ['직장','지역','피부양자'];
+
+function renderRows(){
+  const tb = $('#shBody');
+  tb.innerHTML = SH.map(s=>`
+  <tr data-id="${s.id}">
+    <td><input type="text" data-f="name" value="${s.name.replace(/"/g,'&quot;')}" placeholder="성명"></td>
+    <td><select data-f="rel">${RELS.map(r=>`<option${r===s.rel?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="text" class="money" data-f="ratio" inputmode="decimal" value="${s.ratio||''}" placeholder="0"></td>
+    <td class="chk"><input type="checkbox" data-f="minor" ${s.minor?'checked':''} title="만 19세 미만"></td>
+    <td><select data-f="nhis">${NHIS_OPTS.map(r=>`<option${r===s.nhis?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="text" class="money" data-f="otherFin" inputmode="numeric" value="${s.otherFin?s.otherFin.toLocaleString('ko-KR'):''}" placeholder="0"></td>
+    <td><input type="text" class="money" data-f="otherInc" inputmode="numeric" value="${s.otherInc?s.otherInc.toLocaleString('ko-KR'):''}" placeholder="0"></td>
+    <td><input type="text" class="money" data-f="amount" inputmode="numeric" value="${s.amount?s.amount.toLocaleString('ko-KR'):''}" ${MODE==='prorata'?'readonly style="background:#F6F9F7;color:#3D5249"':''}></td>
+    <td><button class="rm no-print" data-rm="${s.id}" title="삭제" aria-label="주주 삭제">×</button></td>
+  </tr>`).join('');
+}
+
+$('#shBody').addEventListener('input', e=>{
+  const tr = e.target.closest('tr'); if(!tr) return;
+  const s = SH.find(x=>x.id==tr.dataset.id); if(!s) return;
+  const f = e.target.dataset.f;
+  if(f==='name'||f==='rel'||f==='nhis') s[f]=e.target.value;
+  else if(f==='minor') s.minor=e.target.checked;
+  else if(f==='ratio'){ s.ratio = Number(String(e.target.value).replace(/[^0-9.]/g,''))||0; }
+  else { fmtInput(e.target); s[f]=num(e.target); }
+  compute();
+});
+$('#shBody').addEventListener('change', e=>{
+  const tr = e.target.closest('tr'); if(!tr) return;
+  const s = SH.find(x=>x.id==tr.dataset.id); if(!s) return;
+  const f = e.target.dataset.f;
+  if(f==='minor'){ s.minor=e.target.checked; compute(); }
+  if(f==='rel'||f==='nhis'){ s[f]=e.target.value; compute(); }
+});
+$('#shBody').addEventListener('click', e=>{
+  const id = e.target.dataset.rm; if(!id) return;
+  SH = SH.filter(x=>x.id!=id);
+  if(!SH.length) SH.push(newSh());
+  renderRows(); compute();
+});
+$('#btnAddSh').addEventListener('click', ()=>{ SH.push(newSh()); renderRows(); compute(); });
+
+/* ── 토글 ── */
+function setType(t){
+  TYPE=t;
+  $('#tRegular').setAttribute('aria-pressed', t==='regular');
+  $('#tInterim').setAttribute('aria-pressed', t==='interim');
+  $('#interimCheck').style.display = t==='interim'?'block':'none';
+  $('#fPrior').style.display = t==='interim'?'block':'none';
+  $('#fUnreal').style.display = t==='interim'?'none':'block';
+  $('#lblNet').textContent = t==='interim' ? '(직전 결산기 재무상태표 기준)' : '(자산총계 − 부채총계)';
+  $('#baseNote').textContent = t==='interim' ? '직전 결산기 기준' : '당해 결산기 기준';
+  $('#limitBasis').textContent = t==='interim' ? '상법 §462의3②' : '상법 §462①';
+  $('#lblResDate').innerHTML = t==='interim'
+    ? '배당결의일 <span class="hint">이사회 결의일</span>'
+    : '배당결의일 <span class="hint">정기주주총회일</span>';
+  $('#typeDesc').innerHTML = t==='interim'
+    ? '직전 결산기 재무상태표를 기준으로 한도를 계산합니다. 당해 사업연도 중 발생한 이익은 한도에 반영되지 않습니다.'
+    : '당해 결산기 확정 재무제표를 기준으로, 정기주주총회의 이익잉여금처분계산서 승인으로 배당이 확정됩니다.';
+  compute();
+}
+$('#tRegular').onclick=()=>setType('regular');
+$('#tInterim').onclick=()=>setType('interim');
+
+function setMode(m){
+  MODE=m;
+  $('#mProrata').setAttribute('aria-pressed', m==='prorata');
+  $('#mManual').setAttribute('aria-pressed', m==='manual');
+  $('#thAmt').textContent = m==='prorata' ? '배당금액 (자동)' : '배당금액 (입력)';
+  renderRows(); compute();
+}
+$('#mProrata').onclick=()=>setMode('prorata');
+$('#mManual').onclick=()=>setMode('manual');
+
+/* ── 금액 입력 포맷 ── */
+['netAsset','capital','capRes','ernRes','unreal','priorDiv','totalDiv'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener('input', ()=>{ fmtInput(el); compute(); });
+});
+$('#resDate').addEventListener('change', compute);
+
+/* ══════════════════════════════════════════
+   한도 계산
+   ══════════════════════════════════════════ */
+function reserveDuty(capital, ernRes, dividend){
+  // 상법 §458 — 자본금 1/2 도달까지 배당액의 1/10 적립
+  const room = Math.max(0, capital*0.5 - ernRes);
+  return Math.min(dividend*0.1, room);
+}
+function maxDividend(A, capital, ernRes){
+  if(A<=0) return 0;
+  const room = Math.max(0, capital*0.5 - ernRes);
+  if(room<=0) return A;                       // 적립의무 없음
+  const d1 = A/1.1;                            // 전액 1/10 적립 가정
+  if(d1*0.1 <= room) return d1;
+  return Math.max(0, A - room);                // 적립 상한 도달
+}
+
+function computeLimit(){
+  const netAsset = num($('#netAsset')), capital = num($('#capital')),
+        capRes = num($('#capRes')), ernRes = num($('#ernRes')),
+        unreal = num($('#unreal')), priorDiv = num($('#priorDiv'));
+  const deducts = [];
+  let A = netAsset - capital - capRes - ernRes;
+  deducts.push({k:'자본금', v:capital, c:'#1B6B4C'});
+  deducts.push({k:'자본준비금 + 이익준비금', v:capRes+ernRes, c:'#5FA383'});
+  if(TYPE==='regular'){
+    A -= unreal;
+    deducts.push({k:'미실현이익', v:unreal, c:'#9FC4B2'});
+  }else{
+    A -= priorDiv;
+    deducts.push({k:'직전 정기주총 배당결정액', v:priorDiv, c:'#9FC4B2'});
+  }
+  const limit = maxDividend(A, capital, ernRes);
+  return {netAsset, capital, capRes, ernRes, unreal, priorDiv, A, limit, deducts};
+}
+
+/* ══════════════════════════════════════════
+   주주별 세액
+   ══════════════════════════════════════════ */
+function shTax(s){
+  const div = s.amount||0;
+  const G   = div + (s.otherFin||0);          // 금융소득 합계
+  const wht = Math.floor(div*RATE_WHT/10)*10; // 원천징수 소득세 (10원 미만 절사)
+  const whtL= Math.floor(wht*RATE_LOCAL/10)*10;
+  const r = { div, G, wht, whtL, whtTotal:wht+whtL, net:div-wht-whtL, comprehensive:G>FIN_THRESHOLD };
+
+  if(!r.comprehensive){ r.extraTax=0; r.extraLocal=0; return r; }
+
+  // Gross-up 대상: 2천만원 초과분 중 배당분 (이자 → 배당 순 충당)
+  const used = Math.min(s.otherFin||0, FIN_THRESHOLD);
+  const divBelow = Math.min(div, FIN_THRESHOLD-used);
+  const divAbove = div - divBelow;
+  const grossup = Math.floor(divAbove*GROSSUP_RATE);
+
+  const deduct = BASIC_DEDUCT;
+  const compIncome = (G-FIN_THRESHOLD) + grossup + (s.otherInc||0);
+  const base = Math.max(0, compIncome - deduct);
+  const generalTax = Math.floor(FIN_THRESHOLD*RATE_WHT) + incomeTax(base);
+  const compareBase = Math.max(0, (s.otherInc||0) - deduct);
+  const compareTax  = Math.floor(G*RATE_WHT) + incomeTax(compareBase);
+
+  let calc, credit;
+  if(generalTax >= compareTax){ calc=generalTax; credit=Math.min(grossup, generalTax-compareTax); }
+  else { calc=compareTax; credit=0; }
+  const decided = calc - credit;
+
+  // 다른 소득만 있을 때의 결정세액 (배당 제외분 비교용)
+  const prepaid = Math.floor(G*RATE_WHT);
+  r.grossup = grossup;
+  r.compIncome = compIncome;
+  r.calcTax = calc; r.credit = credit; r.decided = decided;
+  r.prepaid = prepaid;
+  r.extraTax  = Math.max(0, decided - prepaid);
+  r.extraLocal= Math.floor(r.extraTax*RATE_LOCAL/10)*10;
+  r.effRate = div>0 ? (r.wht + r.whtL + r.extraTax + r.extraLocal)/div : 0;
+  return r;
+}
+
+/* ══════════════════════════════════════════
+   건강보험 판정
+   ══════════════════════════════════════════ */
+function nhisEffect(s, r){
+  const fin = r.G;                                 // 이자+배당
+  const other = s.otherInc||0;                     // 사업·근로·연금·기타
+  const out = {status:s.nhis, fin, msgs:[], level:'ok'};
+
+  if(s.nhis==='피부양자'){
+    const counted = fin > DEP_FIN_CAP ? fin : 0;   // 금융소득 1,000만원 초과 시 전액 합산
+    const total = counted + other;
+    out.counted = counted; out.total = total;
+    out.lost = total > DEP_INCOME_CAP;
+    if(out.lost){
+      out.level='stop';
+      const monthly = Math.floor(total/12*NHIS_RATE/10)*10;
+      out.estMonthly = monthly + Math.floor(monthly*LTC_OF_NHIS/10)*10;
+      out.msgs.push(`합산소득 ${won(total)} > 2,000만원 → <b>피부양자 자격 상실, 지역가입자 전환</b>`);
+    }else if(fin > DEP_FIN_CAP){
+      out.level='warn';
+      out.msgs.push(`금융소득이 1,000만원을 넘어 <b>전액이 합산소득에 산입</b>됩니다 (현재 ${won(total)}). 2,000만원까지 여유 ${won(DEP_INCOME_CAP-total)}`);
+    }else{
+      out.msgs.push(`금융소득 1,000만원 이하 → 합산소득에서 제외. 피부양자 자격 유지`);
+    }
+  }
+  else if(s.nhis==='직장'){
+    const extra = fin + other;                     // 보수 외 소득
+    out.total = extra;
+    out.over = extra > EMP_EXTRA_CAP;
+    if(out.over){
+      out.level='warn';
+      const monthly = Math.floor((extra-EMP_EXTRA_CAP)/12*NHIS_RATE/10)*10;
+      out.estMonthly = monthly + Math.floor(monthly*LTC_OF_NHIS/10)*10;
+      out.msgs.push(`보수 외 소득 ${won(extra)} > 2,000만원 → <b>소득월액보험료 부과</b> (초과분 기준, 사업주 부담 없이 본인 전액)`);
+    }else{
+      out.msgs.push(`보수 외 소득 ${won(extra)} ≤ 2,000만원 → 소득월액보험료 없음. 여유 ${won(EMP_EXTRA_CAP-extra)}`);
+    }
+  }
+  else { // 지역
+    const counted = fin > DEP_FIN_CAP ? fin : 0;
+    const total = counted + other;
+    out.counted = counted; out.total = total;
+    const monthly = Math.floor(total/12*NHIS_RATE/10)*10;
+    out.estMonthly = monthly + Math.floor(monthly*LTC_OF_NHIS/10)*10;
+    if(fin > DEP_FIN_CAP){
+      out.level='warn';
+      out.msgs.push(`금융소득 1,000만원 초과 → <b>전액이 지역보험료 소득에 반영</b>`);
+    }else{
+      out.msgs.push(`금융소득 1,000만원 이하 → 지역보험료 소득에 미반영`);
+    }
+  }
+  return out;
+}
+
+/* ══════════════════════════════════════════
+   메인 계산 · 렌더
+   ══════════════════════════════════════════ */
+function compute(){
+  // 금액 readout
+  const ros = {netAsset:'roNetAsset',capital:'roCapital',capRes:'roCapRes',ernRes:'roErnRes',unreal:'roUnreal',priorDiv:'roPriorDiv',totalDiv:'roTotalDiv'};
+  for(const k in ros){ document.getElementById(ros[k]).textContent = korMoney(num(document.getElementById(k))); }
+
+  const L = computeLimit();
+  const total = num($('#totalDiv'));
+
+  // 지분율 안분
+  const ratioSum = SH.reduce((a,s)=>a+(s.ratio||0),0);
+  if(MODE==='prorata'){
+    SH.forEach(s=>{ s.amount = ratioSum>0 ? Math.floor(total*(s.ratio||0)/ratioSum/10)*10 : 0; });
+    // 단수차이 마지막 주주에 가산
+    const sum = SH.reduce((a,s)=>a+s.amount,0);
+    if(SH.length && total>0 && sum!==total) SH[SH.length-1].amount += (total-sum);
+    document.querySelectorAll('#shBody tr').forEach(tr=>{
+      const s=SH.find(x=>x.id==tr.dataset.id);
+      const inp=tr.querySelector('[data-f=amount]');
+      if(s&&inp) inp.value = s.amount? s.amount.toLocaleString('ko-KR'):'';
+    });
+  }
+  const allocated = SH.reduce((a,s)=>a+(s.amount||0),0);
+
+  $('#ratioSum').innerHTML = `지분율 합계 <b>${(ratioSum).toLocaleString('ko-KR',{maximumFractionDigits:4})}%</b> · 배분액 합계 <b>${won(allocated)}</b>`;
+  $('#ratioSum').className = 'ratio-sum' + (Math.abs(ratioSum-100)>0.001 && ratioSum>0 ? ' bad':'');
+
+  let shw='';
+  if(ratioSum>0 && Math.abs(ratioSum-100)>0.001)
+    shw += `<div class="note warn">지분율 합계가 100%가 아닙니다 (${ratioSum}%). 주주명부와 대조하세요. 현재는 입력비율대로 안분합니다.</div>`;
+  if(MODE==='manual' && total>0 && allocated!==total)
+    shw += `<div class="note warn">배당총액 ${won(total)} 과 주주별 합계 ${won(allocated)} 가 일치하지 않습니다 (차액 ${won(total-allocated)}).</div>`;
+  if(MODE==='manual' && ratioSum>0){
+    const skew = SH.filter(s=>{
+      const fair = total*(s.ratio||0)/ratioSum;
+      return s.amount > fair*1.0001 && total>0;
+    });
+    if(skew.length) shw += `<div class="note stop"><b>초과배당 검토</b> — ${skew.map(s=>s.name||'무기명').join(', ')} 이(가) 지분율 상당액을 초과해 배당받습니다. 최대주주 등이 배당을 포기·과소수령하여 특수관계인이 초과배당을 받는 경우 <b>상증세법 §41의2에 따라 증여세</b>가 과세될 수 있습니다. 균등배당이 원칙이며, 차등배당은 정관·주주 전원 동의·경제적 합리성을 함께 검토하십시오.</div>`;
+  }
+  $('#shWarn').innerHTML = shw;
+
+  renderGauge(L, allocated);
+  renderLimit(L, allocated);
+  renderWht();
+  renderResults();
+  renderFlags(L, allocated);
+  renderSchedule();
+}
+
+/* ── 게이지 ── */
+function renderGauge(L, allocated){
+  const g = $('#gauge'), key = $('#gkey');
+  const base = L.netAsset;
+  if(base<=0){
+    g.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6E837A;text-align:center;padding:8px">순자산액을<br>입력하세요</div>`;
+    key.innerHTML=''; return;
+  }
+  const segs = [];
+  L.deducts.forEach(d=>{ if(d.v>0) segs.push({k:d.k, v:d.v, c:d.c}); });
+  const distributable = Math.max(0, L.A);
+  segs.push({k:'배당가능 재원', v:distributable, c:'#C9A227'});
+  const shown = segs.reduce((a,s)=>a+s.v,0);
+  const scale = Math.max(base, shown);
+  let top=0, html='';
+  segs.forEach(s=>{
+    const h = s.v/scale*100;
+    html += `<div class="gseg" style="top:${top}%;height:${h}%;background:${s.c}">${h>7?Math.round(s.v/scale*100)+'%':''}</div>`;
+    top += h;
+  });
+  // 배당총액 수위선
+  if(allocated>0){
+    const duty = reserveDuty(L.capital, L.ernRes, allocated);
+    const consumed = allocated + duty;
+    const startOfPool = segs.slice(0,-1).reduce((a,s)=>a+s.v,0);
+    const y = (startOfPool + Math.min(consumed, distributable))/scale*100;
+    html += `<div class="gline" style="top:${Math.min(99.4,y)}%"><span>배당</span></div>`;
+  }
+  g.innerHTML = html;
+  key.innerHTML = segs.map(s=>`
+    <div class="gkey-row">
+      <span class="gkey-sw" style="background:${s.c}"></span>
+      <span class="gkey-label">${s.k}</span>
+      <span class="gkey-val">${wonS(s.v)}</span>
+    </div>`).join('') +
+    `<div class="gkey-row" style="border-top:1px solid var(--rule-2);padding-top:7px;margin-top:2px">
+      <span class="gkey-sw" style="background:transparent"></span>
+      <span class="gkey-label" style="color:var(--ink-3);font-size:11.5px">순자산액</span>
+      <span class="gkey-val" style="color:var(--ink-3)">${wonS(L.netAsset)}</span>
+    </div>`;
+}
+
+/* ── 한도 라인 ── */
+function renderLimit(L, allocated){
+  const duty = reserveDuty(L.capital, L.ernRes, allocated);
+  const room = Math.max(0, L.capital*0.5 - L.ernRes);
+  $('#limitLines').innerHTML = `
+    <div class="line"><span class="line-k">차감 후 재원<small>순자산 − 차감항목</small></span><span class="line-v ${L.A<0?'neg':''}">${won(L.A)}</span></div>
+    <div class="line"><span class="line-k">이익준비금 적립여력<small>자본금 × 1/2 − 기적립액</small></span><span class="line-v">${won(room)}</span></div>
+    <div class="line total"><span class="line-k">배당 한도액</span><span class="line-v">${won(L.limit)}</span></div>`;
+
+  let v='';
+  if(allocated>0){
+    const over = allocated - L.limit;
+    if(over>0){
+      v = `<div class="note stop"><b>한도 초과 ${won(over)}</b><br>상법상 배당가능이익을 초과한 배당은 위법배당으로, 회사는 반환을 청구할 수 있고 이사는 손해배상책임을 집니다 (상법 §462②③, §399). 배당총액을 ${won(L.limit)} 이하로 조정하십시오.</div>`;
+    }else{
+      v = `<div class="note"><b>한도 내 ${won(L.limit-allocated)} 여유</b><br>배당 ${won(allocated)} 실행 시 이익준비금 <b>${won(duty)}</b>을 함께 적립해야 합니다 (상법 §458). 이익잉여금처분계산서에 반영하십시오.${room<=0?'<br>이익준비금이 이미 자본금의 1/2에 도달하여 추가 적립의무는 없습니다.':''}</div>`;
+    }
+  }else{
+    v = `<div class="note">배당총액을 입력하면 한도 대비 여유와 이익준비금 적립액을 계산합니다.</div>`;
+  }
+  $('#limitVerdict').innerHTML = v;
+  $('#reserveNote').innerHTML = TYPE==='regular'
+    ? `<b>정기배당 한도</b> = 순자산액 − 자본금 − (자본준비금 + 이익준비금) − 미실현이익 − <span style="white-space:nowrap">그 결산기에 적립할 이익준비금</span><br>
+       이익준비금은 금전배당액의 1/10을 자본금의 1/2에 달할 때까지 적립하므로, 한도는 <code>차감 후 재원 ÷ 1.1</code> 로 수렴합니다.`
+    : `<b>중간배당 한도</b> = 직전 결산기 순자산액 − 직전 결산기 자본금 − 직전 결산기까지 적립된 자본준비금·이익준비금 − 직전 정기총회 배당결정액 − 중간배당에 따라 적립할 이익준비금 (상법 §462의3②)<br>
+       미실현이익 차감은 정기배당(§462①)의 문언이며, 중간배당 조문에는 열거되어 있지 않습니다. 미실현이익이 큰 법인은 보수적으로 함께 차감해 검토하십시오.`;
+}
+
+/* ── 원천세 합계 ── */
+function renderWht(){
+  let s=0,l=0,d=0;
+  SH.forEach(x=>{ if(x.rel==='법인주주') return; const r=shTax(x); s+=r.wht; l+=r.whtL; d+=r.div; });
+  const corp = SH.filter(x=>x.rel==='법인주주').reduce((a,x)=>a+(x.amount||0),0);
+  $('#whtBox').innerHTML = `
+    <div class="line"><span class="line-k">개인주주 배당총액</span><span class="line-v">${won(d)}</span></div>
+    <div class="line"><span class="line-k">소득세 원천징수<small>14%</small></span><span class="line-v">${won(s)}</span></div>
+    <div class="line"><span class="line-k">지방소득세 특별징수<small>소득세의 10% = 1.4%</small></span><span class="line-v">${won(l)}</span></div>
+    <div class="line total"><span class="line-k">원천징수 합계</span><span class="line-v">${won(s+l)}</span></div>
+    <div class="line"><span class="line-k">주주 실수령 합계</span><span class="line-v">${won(d-s-l)}</span></div>
+    ${corp>0?`<div class="note">법인주주 배당 ${won(corp)}은 원천징수 대상이 아닙니다 (법인세법 §73 — 내국법인에 지급하는 배당소득은 원천징수 제외). 수령법인은 익금산입 후 수입배당금 익금불산입(법법 §18의2)을 검토합니다.</div>`:''}`;
+}
+
+/* ── 주주별 결과 카드 ── */
+function renderResults(){
+  const box = $('#shResults');
+  const active = SH.filter(s=>(s.amount||0)>0 || s.name);
+  if(!active.length){ box.innerHTML = `<div class="note">주주와 배당총액을 입력하면 주주별 세부담과 건강보험 영향이 표시됩니다.</div>`; return; }
+
+  box.innerHTML = active.map(s=>{
+    const nm = s.name || '(성명 미입력)';
+    if(s.rel==='법인주주'){
+      return `<div class="sh-card">
+        <div class="sh-card-head"><span class="sh-nm">${nm}</span><span class="sh-meta">법인주주 · ${s.ratio}%</span><span class="sh-amt">${won(s.amount)}</span></div>
+        <div class="sh-card-body"><div class="note">법인주주에게 지급하는 배당은 <b>원천징수 대상이 아니며</b>, 수령법인의 각 사업연도 소득에 익금산입됩니다. 지주비율에 따른 수입배당금액 익금불산입(법인세법 §18의2)을 검토하십시오. 건강보험·종합소득세 항목은 적용되지 않습니다.</div></div>
+      </div>`;
+    }
+    const r = shTax(s);
+    const h = nhisEffect(s, r);
+    const tags = [];
+    if(s.minor) tags.push('<span class="tag minor">미성년</span>');
+    tags.push(r.comprehensive?'<span class="tag comp">종합과세</span>':'<span class="tag sep">분리과세</span>');
+
+    let taxRows = `
+      <div class="line"><span class="line-k">배당금액</span><span class="line-v">${won(r.div)}</span></div>
+      <div class="line"><span class="line-k">원천징수 소득세<small>14%</small></span><span class="line-v neg">− ${won(r.wht)}</span></div>
+      <div class="line"><span class="line-k">지방소득세<small>1.4%</small></span><span class="line-v neg">− ${won(r.whtL)}</span></div>
+      <div class="line total"><span class="line-k">지급 시 실수령액</span><span class="line-v">${won(r.net)}</span></div>`;
+
+    let compBlock;
+    if(!r.comprehensive){
+      compBlock = `<div class="note">금융소득 합계 ${won(r.G)} ≤ 2,000만원 → <b>원천징수 15.4%로 납세의무 종결</b> (분리과세). 5월 종합소득세 신고에 합산하지 않습니다. 2,000만원까지 여유 ${won(FIN_THRESHOLD-r.G)}.</div>`;
+    }else{
+      compBlock = `
+      <div class="line"><span class="line-k">금융소득 합계<small>배당 + 기타 이자·배당</small></span><span class="line-v">${won(r.G)}</span></div>
+      <div class="line"><span class="line-k">배당가산액 (Gross-up)<small>2천만원 초과 배당분 × 10%</small></span><span class="line-v">${won(r.grossup)}</span></div>
+      <div class="line"><span class="line-k">종합소득금액<small>그 밖의 소득 ${won(s.otherInc)} 포함</small></span><span class="line-v">${won(r.compIncome)}</span></div>
+      <div class="line"><span class="line-k">산출세액 (비교과세 후)<small>일반산출 vs 비교산출 중 큰 금액</small></span><span class="line-v">${won(r.calcTax)}</span></div>
+      <div class="line"><span class="line-k">배당세액공제</span><span class="line-v">− ${won(r.credit)}</span></div>
+      <div class="line"><span class="line-k">결정세액 (소득세)</span><span class="line-v">${won(r.decided)}</span></div>
+      <div class="line"><span class="line-k">기납부 원천징수세액</span><span class="line-v">− ${won(r.prepaid)}</span></div>
+      <div class="line total"><span class="line-k">5월 추가납부 예상<small>소득세 + 지방소득세</small></span><span class="line-v">${won(r.extraTax+r.extraLocal)}</span></div>
+      <div class="note warn">금융소득이 2,000만원을 초과하여 <b>다른 종합소득과 합산·누진과세</b>됩니다. 배당 1원당 실효세율은 약 <b>${(r.effRate*100).toFixed(1)}%</b> (원천징수분 포함). 배당총액을 조정하거나 연도를 나누어 지급하면 누진구간 진입을 완화할 수 있습니다.<br><small>※ 종합소득공제는 본인 기본공제 ${wonS(BASIC_DEDUCT)}원만 가정한 추정치입니다.</small></div>`;
+    }
+
+    // 건강보험
+    let nh = `<div class="line"><span class="line-k">건강보험 자격</span><span class="line-v">${s.nhis}가입자${s.nhis==='피부양자'?'':''}</span></div>`;
+    if(h.total!==undefined) nh += `<div class="line"><span class="line-k">부과 반영 소득<small>${s.nhis==='직장'?'보수 외 소득':'금융소득 1천만원 초과 시 전액 + 그 밖의 소득'}</small></span><span class="line-v">${won(h.total)}</span></div>`;
+    if(h.estMonthly) nh += `<div class="line"><span class="line-k">예상 월 보험료<small>건강 ${(NHIS_RATE*100).toFixed(2)}% + 장기요양</small></span><span class="line-v">${won(h.estMonthly)} / 월</span></div>`;
+    const noteCls = h.level==='stop'?'stop':(h.level==='warn'?'warn':'');
+    nh += `<div class="note ${noteCls}">${h.msgs.join('<br>')}</div>`;
+
+    if(s.minor && s.nhis==='피부양자'){
+      nh += h.lost
+        ? `<div class="note stop"><b>미성년 자녀 피부양자 탈락</b> — 피부양자 소득요건에는 연령 예외가 없습니다. 배당으로 합산소득이 2,000만원을 넘으면 미성년자도 자격을 잃고 지역가입자로 전환되어 <b>세대 단위</b>로 보험료가 부과됩니다. 미성년자 본인의 납부의무 면제 여부와 세대 편입 방식은 공단 자격 조회로 확인하십시오.<br>대안: 연간 배당을 금융소득 1,000만원 이하로 설계하면 합산소득에서 아예 제외됩니다.</div>`
+        : `<div class="note">미성년 피부양자 — 금융소득을 <b>연 1,000만원 이하</b>로 유지하면 합산소득 산입 자체가 없어 자격이 안전합니다. 현재 여유 ${won(Math.max(0,DEP_FIN_CAP-r.G))}.</div>`;
+    }
+    if(s.minor){
+      nh += `<div class="note warn"><b>미성년 주주 공통 점검</b><br>· 주식 취득 경위(증여·명의신탁) 소명 준비 — 증여 시 상증세법 §53 미성년 직계비속 공제 2,000만원(10년)<br>· 배당금은 반드시 자녀 명의 계좌로 입금하고 인출·사용 내역 관리<br>· 배당금을 부모가 사용하면 명의신탁·자금출처 문제로 이어집니다</div>`;
+    }
+    nh += `<div class="note"><b>국민연금</b> — 연금보험료는 근로·사업소득 기준의 기준소득월액으로 산정되므로 <b>배당소득은 국민연금 보험료에 영향을 주지 않습니다</b>. 다만 대표이사 보수를 줄이고 배당을 늘리면 기준소득월액이 낮아져 장래 노령연금 수령액이 감소합니다.</div>`;
+
+    return `<div class="sh-card">
+      <div class="sh-card-head">
+        <span class="sh-nm">${nm}</span>
+        <span class="sh-meta">${s.rel} · ${s.ratio}%</span>
+        ${tags.join('')}
+        <span class="sh-amt">${won(s.amount)}</span>
+      </div>
+      <div class="sh-card-body">
+        <div class="subhead">지급 시 원천징수</div>
+        ${taxRows}
+        <div class="subhead">종합소득세 (다음 해 5월)</div>
+        ${compBlock}
+        <div class="subhead">건강보험 · 국민연금</div>
+        ${nh}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── 주의 신호 ── */
+function renderFlags(L, allocated){
+  const f=[];
+  if(allocated>L.limit && allocated>0) f.push(['stop','배당한도 초과 — 위법배당']);
+  SH.forEach(s=>{
+    if(s.rel==='법인주주') return;
+    const r=shTax(s), h=nhisEffect(s,r);
+    const nm = s.name||'주주';
+    if(h.lost) f.push(['stop',`${nm} — 건강보험 피부양자 탈락`]);
+    if(r.comprehensive) f.push(['warn',`${nm} — 금융소득 종합과세 대상 (${won(r.G)})`]);
+    if(h.over) f.push(['warn',`${nm} — 직장가입자 소득월액보험료 부과`]);
+    if(s.minor && (s.amount||0)>0) f.push(['warn',`${nm} — 미성년 주주 배당, 자금 관리 필요`]);
+  });
+  if(!f.length) f.push(['ok','현재 입력값에서 특이사항 없음']);
+  $('#flagBox').innerHTML = f.map(([lv,t])=>{
+    const c = lv==='stop'?'var(--red)':(lv==='warn'?'var(--amber)':'var(--green)');
+    const m = lv==='stop'?'●':(lv==='warn'?'▲':'○');
+    return `<div style="display:flex;gap:9px;padding:6px 0;font-size:12.8px;border-bottom:1px dotted var(--rule-2)">
+      <span style="color:${c};flex:0 0 12px">${m}</span><span style="color:var(--ink-2)">${t}</span></div>`;
+  }).join('');
+}
+
+/* ── 일정 ── */
+function renderSchedule(){
+  const v = $('#resDate').value;
+  const list = $('#schedList');
+  if(!v){
+    list.innerHTML = `<li><span class="sched-d">—</span><span><span class="sched-t">배당결의일을 입력하세요</span><span class="sched-b">결의일을 기준으로 지급시기 의제일, 원천세 납부기한, 지급명세서 제출기한을 자동 계산합니다.</span></span></li>`;
+    $('#schedNote').innerHTML=''; return;
+  }
+  const res = new Date(v+'T00:00:00');
+  const y = res.getFullYear(), m = res.getMonth();
+
+  // 지급시기 의제 (소법 §131①)
+  let deemed, deemedLabel;
+  if(m>=10){ // 11월 1일 ~ 12월 31일 결의
+    deemed = endOfMonth(y+1,1);
+    deemedLabel = '11.1~12.31 결의분 특례 — 다음 연도 2월 말일';
+  }else{
+    deemed = addMonths(res,3);
+    deemedLabel = '결의일부터 3개월이 되는 날';
+  }
+  const dueDeemed = nextMonth10(deemed);
+  const dy = deemed.getFullYear();          // 지급(의제)일이 속하는 과세기간
+  const stmtDue = endOfMonth(dy+1,1);
+
+  const rows = [
+    [fdate(res), TYPE==='interim'?'이사회 결의':'정기주주총회 결의',
+     `이익잉여금처분계산서 승인. 이익준비금 적립을 함께 결의합니다. 의사록·주주명부·배당대장을 갖춰 두십시오.${TYPE==='interim'?' 중간배당은 정관 근거와 이사회 의사록이 필수입니다.':''}`],
+    ['실제 지급일','원천징수 · 지방소득세 특별징수',
+     `배당금 지급 시 소득세 14% + 지방소득세 1.4%를 징수합니다. 주주 계좌로 세후 금액을 이체하고 이체증빙을 보관하십시오.`],
+    [fdate(deemed),'지급시기 의제일 (미지급 시)',
+     `${deemedLabel}. 이 날까지 실제로 지급하지 않아도 <b>이 날 지급한 것으로 보아 원천징수의무가 발생</b>합니다 (소득세법 §131①). 미지급배당금 계정으로 남겨두어도 세금은 나갑니다.`],
+    [fdate(dueDeemed),'원천세 신고 · 납부 기한',
+     `지급일(또는 의제일)이 속하는 달의 다음 달 10일까지 <b>원천징수이행상황신고서</b> 제출 및 납부 (소득세법 §128). 지방소득세는 위택스로 같은 기한에 납부합니다. 실제 지급이 더 이르면 그 지급일 기준으로 앞당겨집니다.`],
+    [fdate(stmtDue),'배당소득 지급명세서 제출',
+     `지급일이 속하는 과세기간의 다음 연도 2월 말일까지 홈택스로 제출 (소득세법 §164). 미제출·불명분은 지급금액의 1%(3개월 내 제출 시 0.5%) 가산세.`],
+    [`${dy+1}.05.31`,'주주 종합소득세 신고',
+     `${dy}년 귀속 금융소득이 2,000만원을 넘는 주주는 5월 종합소득세 확정신고 대상입니다. 배당세액공제와 비교과세를 적용해 정산합니다.`],
+    [`${dy+1}.11`,'건강보험료 정산 반영',
+     `전년도 소득이 5월 종합소득세 신고를 거쳐 <b>다음 해 11월 보험료</b>에 반영됩니다. 피부양자 자격 상실도 이 시점에 통보되는 경우가 많아 1년 이상 시차가 발생합니다.`]
+  ];
+  list.innerHTML = rows.map(([d,t,b])=>
+    `<li><span class="sched-d">${d}</span>
+      <span><span class="sched-t">${t}</span><span class="sched-b">${b}</span></span></li>`
+  ).join('');
+
+  $('#schedNote').innerHTML = `<b>반기납부 승인 법인</b>이라면 원천세 납부기한이 1~6월 지급분은 7월 10일, 7~12월 지급분은 다음 해 1월 10일로 조정됩니다 (소득세법 §128②). 승인 여부와 대상 소득 범위는 관할 세무서에 확인하십시오. 지방소득세 특별징수분도 같은 기한에 위택스에서 납부합니다.`;
+}
+
+/* ══════════════════════════════════════════
+   초기화 / 예시
+   ══════════════════════════════════════════ */
+function setMoney(id,v){ document.getElementById(id).value = v? Number(v).toLocaleString('ko-KR'):''; }
+
+$('#btnSample').addEventListener('click', ()=>{
+  setType('regular'); setMode('prorata');
+  setMoney('netAsset', 1_450_000_000);
+  setMoney('capital',   100_000_000);
+  setMoney('capRes',     20_000_000);
+  setMoney('ernRes',     15_000_000);
+  setMoney('unreal',              0);
+  setMoney('totalDiv',  200_000_000);
+  $('#resDate').value = new Date().getFullYear()+'-03-25';
+  SH = [
+    newSh({name:'김대표', rel:'대표이사', ratio:60, nhis:'직장', otherInc:120000000}),
+    newSh({name:'배우자', rel:'배우자',   ratio:25, nhis:'피부양자'}),
+    newSh({name:'자녀',   rel:'자녀',     ratio:15, nhis:'피부양자', minor:true})
+  ];
+  renderRows(); compute();
+});
+
+$('#btnReset').addEventListener('click', ()=>{
+  ['netAsset','capital','capRes','ernRes','unreal','priorDiv','totalDiv'].forEach(id=>document.getElementById(id).value='');
+  $('#resDate').value='';
+  SH=[newSh(),newSh()];
+  setType('regular'); setMode('prorata');
+  renderRows(); compute();
+});
+
+SH=[newSh({rel:'대표이사'}),newSh({rel:'배우자'})];
+setType('regular');
+renderRows();
+compute();
+</script>
+</body>
+</html>
