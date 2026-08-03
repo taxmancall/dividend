@@ -301,10 +301,29 @@ table.cmp .warnc{color:var(--amber)}
 table.cmp .okc{color:var(--green)}
 
 /* ── print ──────────────────────────────── */
+.report-wrap{display:none}
+.rp-head{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+.rp-eyebrow{font-family:var(--sans);font-size:11px;color:var(--ink-3);letter-spacing:.3px}
+.rp-title{font-family:var(--serif);font-size:22px;font-weight:700;margin:2px 0 6px}
+.rp-meta{font-family:var(--sans);font-size:12px;color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap}
+.rp-summary{background:var(--wash-2);border-left:3px solid var(--green);border-radius:0 5px 5px 0;padding:12px 14px;margin:16px 0;font-family:var(--sans);font-size:13px;line-height:1.7}
+.rp-h2{font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+table.rp-t{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:12px;margin-bottom:8px}
+table.rp-t th{background:var(--wash-2);border:1px solid var(--rule);padding:6px 8px;text-align:center;font-weight:600}
+table.rp-t td{border:1px solid var(--rule);padding:6px 8px;text-align:center}
+table.rp-t td.rp-r{text-align:right;font-family:var(--mono)}
+table.rp-t tr.rp-sum td{font-weight:700;background:var(--wash-2)}
+.rp-sched{list-style:none;padding:0;font-family:var(--sans);font-size:12px}
+.rp-sched li{display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed var(--rule)}
+.rp-sched .rp-d{flex:0 0 90px;font-family:var(--mono);color:var(--ink-2)}
+.rp-note{font-family:var(--sans);font-size:11.5px;color:var(--ink-2);background:var(--wash-2);border-radius:5px;padding:9px 12px;margin-top:8px;line-height:1.6}
+.rp-foot{margin-top:26px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:10.5px;color:var(--ink-3);line-height:1.6}
 @media print{
   body.m-calc .docs-wrap{display:none!important}
   body.m-docs .calc-wrap{display:none!important}
   body.m-docs .masthead{display:none!important}
+  body.m-report .calc-wrap,body.m-report .docs-wrap,body.m-report .masthead{display:none!important}
+  body.m-report .report-wrap{display:block!important}
   .doc{border:0;padding:0;margin:0 0 12mm;page-break-after:always;break-after:page}
   .doc:last-child{page-break-after:auto;break-after:auto}
   .doc-pick,.doc-tip{display:none!important}
@@ -638,14 +657,22 @@ table.cmp .okc{color:var(--green)}
     </div>
     <div class="two">
       <div class="field">
+        <label for="coResDate">배당결의일 <span class="hint">3단계와 연동 · 이사 결정일/정기주총 일시의 기준</span></label>
+        <input type="date" id="coResDate">
+      </div>
+      <div class="field">
         <label for="coMeetTime">회의 개최 시각</label>
         <input type="text" id="coMeetTime" placeholder="오전 10시" value="오전 10시">
       </div>
+    </div>
+    <div class="two">
       <div class="field">
         <label for="coRecordDate">배당기준일 <span class="hint">비워두면 사업연도 말일</span></label>
         <input type="date" id="coRecordDate">
       </div>
+      <div class="field"></div>
     </div>
+    <div class="note warn" id="resDateWarn" style="display:none">배당결의일이 비어 있어 아래 서류의 결정일·일시가 빈칸(____년 __월 __일)으로 나옵니다. 위 <b>배당결의일</b>을 입력하면 자동으로 채워집니다.</div>
     <div class="two">
       <div class="field">
         <label for="coSmall">자본금 규모</label>
@@ -662,16 +689,20 @@ table.cmp .okc{color:var(--green)}
 
     <div class="doc-tip" id="docRouteTip"></div>
     <div class="doc-pick" id="docPick"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button class="btn btn-solid" id="btnPrintDocs">선택 서류만 인쇄 / PDF</button>
       <button class="btn btn-ghost" id="btnPrintCalc">산출표만 인쇄 / PDF</button>
       <button class="btn btn-ghost" id="btnWordDocs">선택 서류 워드(.doc)로 다운로드</button>
     </div>
-    <div class="doc-tip">노란 음영은 회사 상황에 맞게 확인·수정해야 하는 부분입니다. [워드(.doc)로 다운로드]를 누르면 상호·주주·금액·날짜가 모두 채워진 상태로 파일이 저장되며, 더블클릭하면 워드·한글에서 바로 열립니다.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+      <button class="btn btn-ghost" id="btnPrintReport">업체 보고용 인쇄 / PDF</button>
+    </div>
+    <div class="doc-tip">노란 음영은 회사 상황에 맞게 확인·수정해야 하는 부분입니다. [워드(.doc)로 다운로드]를 누르면 상호·주주·금액·날짜가 모두 채워진 상태로 파일이 저장되며, 더블클릭하면 워드·한글에서 바로 열립니다.<br>[업체 보고용 인쇄/PDF]는 상세 산출과정·법조문 목록·1·2·3안 비교표를 빼고 회사에 전달할 최종 배당금 지급 내역과 신고·납부 일정만 한 장으로 정리합니다. 내부 검토용 산출표는 위 [산출표만 인쇄/PDF]를 이용하십시오.</div>
   </div>
 
   <div id="docOut"></div>
 </section>
+<div class="report-wrap" id="reportOut"></div>
 </div>
 
 <script>
@@ -878,6 +909,11 @@ $('#btnAutoPlans').addEventListener('click', ()=>{
   compute();
 });
 $('#resDate').addEventListener('change', compute);
+// 배당결의일은 3단계(#resDate)와 6단계(#coResDate) 두 곳에 나오므로 양방향으로 동기화한다 —
+// 어느 쪽에 입력해도 이사 결정일·정기주총 일시 계산에 바로 반영되어야 "적용" 버튼이 따로 필요 없다.
+$('#resDate').addEventListener('input', ()=>{ $('#coResDate').value = $('#resDate').value; });
+$('#coResDate').addEventListener('input', ()=>{ $('#resDate').value = $('#coResDate').value; });
+$('#coResDate').addEventListener('change', ()=>{ $('#resDate').value = $('#coResDate').value; compute(); });
 
 /* ── 최종안 확정 ── */
 function lockPlans(v){
@@ -1400,17 +1436,10 @@ function renderCompare(){
 }
 
 /* ── 일정 ── */
-function renderSchedule(){
-  const v = $('#resDate').value;
-  const list = $('#schedList');
-  if(!v){
-    list.innerHTML = `<li><span class="sched-d">—</span><span><span class="sched-t">배당결의일을 입력하세요</span><span class="sched-b">결의일을 기준으로 지급시기 의제일, 원천세 납부기한, 지급명세서 제출기한을 자동 계산합니다.</span></span></li>`;
-    $('#schedNote').innerHTML=''; return;
-  }
-  const res = new Date(v+'T00:00:00');
+function computeSchedule(res){
+  // 지급시기 의제 (소법 §131①) 등 배당 절차의 법정 기한을 결의일 하나로부터 계산 —
+  // renderSchedule()과 renderReport()가 같은 날짜를 쓰도록 공용 함수로 뺐다.
   const y = res.getFullYear(), m = res.getMonth();
-
-  // 지급시기 의제 (소법 §131①)
   let deemed, deemedLabel;
   if(m>=10){ // 11월 1일 ~ 12월 31일 결의
     deemed = endOfMonth(y+1,1);
@@ -1422,6 +1451,17 @@ function renderSchedule(){
   const dueDeemed = nextMonth10(deemed);
   const dy = deemed.getFullYear();          // 지급(의제)일이 속하는 과세기간
   const stmtDue = endOfMonth(dy+1,1);
+  return {deemed, deemedLabel, dueDeemed, dy, stmtDue};
+}
+function renderSchedule(){
+  const v = $('#resDate').value;
+  const list = $('#schedList');
+  if(!v){
+    list.innerHTML = `<li><span class="sched-d">—</span><span><span class="sched-t">배당결의일을 입력하세요</span><span class="sched-b">결의일을 기준으로 지급시기 의제일, 원천세 납부기한, 지급명세서 제출기한을 자동 계산합니다.</span></span></li>`;
+    $('#schedNote').innerHTML=''; return;
+  }
+  const res = new Date(v+'T00:00:00');
+  const {deemed, deemedLabel, dueDeemed, dy, stmtDue} = computeSchedule(res);
 
   const rows = [
     [fdate(res), TYPE==='interim'?'이사회 결의':'정기주주총회 결의',
@@ -1461,6 +1501,7 @@ $('#btnSample').addEventListener('click', ()=>{
   setMoney('unreal',              0);
   setMoney('plan0',  60_000_000); setMoney('plan1', 40_000_000); setMoney('plan2', 20_000_000);
   $('#resDate').value = new Date().getFullYear()+'-03-25';
+  $('#coResDate').value = $('#resDate').value;
   SH = [
     newSh({name:'김대표', rel:'대표이사', ratio:60, nhis:'직장', otherInc:120000000}),
     newSh({name:'배우자', rel:'배우자',   ratio:25, nhis:'피부양자'}),
@@ -1471,7 +1512,7 @@ $('#btnSample').addEventListener('click', ()=>{
 
 $('#btnReset').addEventListener('click', ()=>{
   ['netAsset','capital','capRes','ernRes','unreal','priorDiv','plan0','plan1','plan2'].forEach(id=>document.getElementById(id).value='');
-  $('#resDate').value='';
+  $('#resDate').value=''; $('#coResDate').value='';
   SH=[newSh(),newSh()];
   setType('regular'); setMode('prorata');
   renderRows(); compute();
@@ -1576,6 +1617,8 @@ function renderDocs(){
     ? `최종 확정본 — ${ACTIVE+1}안 · ${wonS(total)}원`
     : '초안 — 1·2·3안 검토 중 · 의사록 · 소집통지 · 배당대장';
   const res = pd($('#resDate').value);
+  const warnEl = document.getElementById('resDateWarn');
+  if(warnEl) warnEl.style.display = res ? 'none' : '';
   const perShare = c.shares>0 ? Math.floor(total/c.shares) : 0;
   $('#roPerShare').textContent = perShare? `1주당 ${wonS(perShare)}원`:'';
   const noticeDate = res ? addDays(res, c.small ? -10 : -14) : null;
@@ -1802,8 +1845,106 @@ function renderDocs(){
   $('#docOut').innerHTML = out.join('') || `<div class="note">생성할 서류를 선택하세요.</div>`;
 }
 
+/* ══════════════════════════════════════════
+   업체 보고용 요약 — 내부 산출과정·법조문 목록·1·2·3안 비교표를 뺀
+   회사 전달용 한 장 (배당금 지급 내역 + 신고·납부 일정만)
+   ══════════════════════════════════════════ */
+function renderReport(){
+  const el = document.getElementById('reportOut');
+  if(!el) return;
+  const c = co();
+  const L = computeLimit();
+  const total = SH.reduce((a,s)=>a+(s.amount||0),0);
+  if(total<=0 || !SH.length){
+    el.innerHTML = `<div class="rp-head"><div class="rp-eyebrow">원제우세무사사무소</div><div class="rp-title">배당 진행 안내</div></div>
+      <p style="font-family:var(--sans);font-size:13px;color:var(--ink-2)">배당총액과 주주 배분을 먼저 입력하면 보고서가 만들어집니다.</p>`;
+    return;
+  }
+  const duty = reserveDuty(L.capital, L.ernRes, total);
+  const res = pd($('#resDate').value);
+  const payDate = c.pay || (res ? addMonths(res,1) : null);
+  const over = total - L.limit;
+  const withinLimit = over <= 0;
+
+  const shTaxes = SH.map(s=>({s, r: shTax(s)}));
+  const compCount = shTaxes.filter(x=>x.r.comprehensive).length;
+  const whtSum = shTaxes.reduce((a,x)=>a+x.r.wht+x.r.whtL,0);
+  const netSum = shTaxes.reduce((a,x)=>a+x.r.net,0);
+
+  const shRows = shTaxes.map(({s,r})=>`<tr>
+      <td>${s.name||'무기명'}</td>
+      <td>${s.rel||'-'}</td>
+      <td class="rp-r">${(s.ratio||0)}%</td>
+      <td class="rp-r">${won(r.div)}</td>
+      <td class="rp-r">${won(r.wht+r.whtL)}</td>
+      <td class="rp-r">${won(r.net)}</td>
+      <td>${r.comprehensive ? '종합과세 대상' : '분리과세 종결'}</td>
+    </tr>`).join('');
+
+  let schedHtml;
+  if(res){
+    const {deemed, dueDeemed, stmtDue} = computeSchedule(res);
+    const rows = [
+      [fdate(res), TYPE==='interim' ? '이사회 결의 (중간배당)' : '정기주주총회 결의'],
+      [payDate ? fdate(payDate) : '—', '배당금 지급 — 원천징수 소득세 14% + 지방소득세 1.4%'],
+      [fdate(deemed), '지급시기 의제일 — 이 날까지 미지급 시 그 날 지급한 것으로 보아 원천징수의무 발생'],
+      [fdate(dueDeemed), '원천세 신고 · 납부 기한 (원천징수이행상황신고서)'],
+      [fdate(stmtDue), '배당소득 지급명세서 제출기한']
+    ];
+    schedHtml = `<ul class="rp-sched">${rows.map(([d,t])=>`<li><span class="rp-d">${d}</span><span>${t}</span></li>`).join('')}</ul>`;
+  }else{
+    schedHtml = `<div class="rp-note">배당결의일을 입력하면 신고·납부 일정이 함께 표시됩니다.</div>`;
+  }
+
+  el.innerHTML = `
+    <div class="rp-head">
+      <div class="rp-eyebrow">원제우세무사사무소</div>
+      <div class="rp-title">${c.name} 배당 진행 안내</div>
+      <div class="rp-meta">
+        <span>작성일 ${fdate(new Date())}</span>
+        <span>${TYPE==='interim'?'중간배당':'정기배당'}${FINAL?` · ${ACTIVE+1}안 확정`:''}</span>
+        <span>배당결의일 ${res?fdate(res):'미정'}</span>
+      </div>
+    </div>
+
+    <div class="rp-summary">
+      <b>${c.name}</b>은(는) ${res?fdate(res)+'자 ':''}결의로 <b>배당총액 ${won(total)}</b>을 지급합니다.
+      상법상 배당가능한도 ${won(L.limit)} ${withinLimit
+        ? `이내이며 여유 ${won(-over)}이 있습니다.`
+        : `<b style="color:#B3261E">을 ${won(over)} 초과합니다 — 지급 전 배당총액을 조정해야 합니다.</b>`}
+      ${duty>0 ? ` 배당 실행 시 이익준비금 <b>${won(duty)}</b>을 함께 적립합니다 (상법 §458).` : ''}
+      ${compCount>0 ? ` 주주 ${compCount}명은 연간 금융소득이 2,000만원을 초과하여 다음 해 5월 종합소득세 확정신고 대상입니다.` : ''}
+    </div>
+
+    <div class="rp-h2">주주별 배당금 지급 내역</div>
+    <table class="rp-t">
+      <thead><tr><th>주주</th><th>관계</th><th>지분율</th><th>배당금액</th><th>원천징수세액<br>(소득세14%+지방소득세1.4%)</th><th>실지급액</th><th>비고</th></tr></thead>
+      <tbody>
+        ${shRows}
+        <tr class="rp-sum"><td colspan="3">합계</td>
+          <td class="rp-r">${won(total)}</td>
+          <td class="rp-r">${won(whtSum)}</td>
+          <td class="rp-r">${won(netSum)}</td>
+          <td></td></tr>
+      </tbody>
+    </table>
+    ${compCount>0 ? `<div class="rp-note">금융소득 종합과세 대상 주주는 다음 해 5월 종합소득세 확정신고 시 다른 소득과 합산하여 정산합니다. 정확한 추가납부(환급)세액은 해당 연도 다른 소득이 모두 확정된 후에 산정되므로, 지금 시점에는 확정할 수 없습니다.</div>` : ''}
+
+    <div class="rp-h2">신고 · 납부 일정</div>
+    ${schedHtml}
+
+    <div class="rp-h2">첨부 서류</div>
+    <p style="font-family:var(--sans);font-size:12.5px;color:var(--ink-2);margin:0">이번 배당을 진행하기 위한 상법상 절차 서류(이사 결정서·주주총회 서면결의서·배당금 지급대장 등)를 별도로 첨부해 드립니다. 서명·날인 후 보관하시기 바랍니다.</p>
+
+    <div class="rp-foot">
+      본 보고서는 입력 자료에 근거한 배당 절차 안내용 참고자료이며, 실제 세부담은 각 주주의 다른 소득·공제 내역에 따라 달라질 수 있습니다. 최종 확정은 결산 확정 재무제표·정관·주주명부를 기준으로 합니다.<br>
+      원제우세무사사무소
+    </div>`;
+}
+
 $('#btnPrintDocs').addEventListener('click', ()=>{ document.body.className='m-docs'; window.print(); });
 $('#btnPrintCalc').addEventListener('click', ()=>{ document.body.className='m-calc'; window.print(); });
+$('#btnPrintReport').addEventListener('click', ()=>{ renderReport(); document.body.className='m-report'; window.print(); });
 window.addEventListener('afterprint', ()=>{ document.body.className=''; });
 
 /* ══════════════════════════════════════════
@@ -1867,7 +2008,7 @@ $('#btnWordDocs').addEventListener('click', ()=>{
 });
 
 const _compute = compute;
-compute = function(){ _compute(); renderPick(); renderDocs(); };
+compute = function(){ _compute(); renderPick(); renderDocs(); renderReport(); };
 
 /* ══════════════════════════════════════════
    자료 불러오기 — 재무상태표 / 주식등변동상황명세서
@@ -2150,7 +2291,8 @@ function collectState(){
     co: {
       coName: $('#coName').value, coCeo: $('#coCeo').value, coAddr: $('#coAddr').value,
       coFy: $('#coFy').value, coShares: $('#coShares').value, coDirs: $('#coDirs').value,
-      coSmall: $('#coSmall').value, coPayDate: $('#coPayDate').value
+      coSmall: $('#coSmall').value, coPayDate: $('#coPayDate').value,
+      coResDate: $('#coResDate').value, coMeetTime: $('#coMeetTime').value, coRecordDate: $('#coRecordDate').value
     },
     picked: [...PICKED]
   };
@@ -2191,6 +2333,7 @@ function applyState(data){
   setType(data.TYPE==='interim' ? 'interim' : 'regular');
   Object.entries(data.fields).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value = v||''; });
   $('#resDate').value = data.resDate || '';
+  $('#coResDate').value = data.resDate || (data.co && data.co.coResDate) || '';
 
   SH = (Array.isArray(data.SH) && data.SH.length ? data.SH : [{},{}]).map(s=>newSh(s));
   uid = Math.max(0, ...SH.map(s=>s.id||0));
@@ -2210,6 +2353,7 @@ function applyState(data){
     $('#coAddr').value = data.co.coAddr||''; $('#coFy').value = data.co.coFy||'';
     $('#coShares').value = data.co.coShares||''; $('#coDirs').value = data.co.coDirs||'3';
     $('#coSmall').value = data.co.coSmall||'1'; $('#coPayDate').value = data.co.coPayDate||'';
+    $('#coMeetTime').value = data.co.coMeetTime||'오전 10시'; $('#coRecordDate').value = data.co.coRecordDate||'';
   }
 
   PICK_TYPE = TYPE;
