@@ -278,6 +278,11 @@ table.sh input.money{padding-right:8px}
 }
 .plan.on .plan-t button{background:var(--green);border-color:var(--green);color:#fff}
 .plan .readout{font-size:11px}
+.plan input:disabled{background:#F6F9F7;color:#8FA096}
+button:disabled{opacity:.5;cursor:not-allowed}
+.final-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.final-badge{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.final-badge.on{color:var(--green-deep);font-weight:600}
 table.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:12.5px}
 table.cmp th,table.cmp td{border-bottom:1px solid var(--rule-2);padding:7px 8px;text-align:right}
 table.cmp th:first-child,table.cmp td:first-child{text-align:left}
@@ -329,7 +334,11 @@ table.cmp .okc{color:var(--green)}
     <button class="btn btn-solid" onclick="window.print()">인쇄 / PDF 저장</button>
     <button class="btn btn-ghost" id="btnSample">예시값 채우기</button>
     <button class="btn btn-ghost" id="btnReset">초기화</button>
+    <button class="btn btn-ghost" id="btnSaveState">상태 저장 (파일로 내보내기)</button>
+    <button class="btn btn-ghost" id="btnLoadState">상태 불러오기</button>
+    <input type="file" id="stateFileIn" accept="application/json" hidden>
   </div>
+  <p class="mast-sub" style="margin-top:6px" id="stateStamp"></p>
 </header>
 
 <div class="grid calc-wrap">
@@ -461,6 +470,10 @@ table.cmp .okc{color:var(--green)}
     <div style="margin-top:8px" class="no-print">
       <button class="btn btn-sm" id="btnAutoPlans">한도 기준으로 자동 제안 (한도 100% / 70% / 40%)</button>
     </div>
+    <div class="final-row no-print">
+      <button class="btn btn-solid btn-sm" id="btnFinalize">이 안으로 최종안 확정</button>
+      <span class="final-badge" id="finalBadge"></span>
+    </div>
   </div>
 
   <div class="field">
@@ -582,7 +595,7 @@ table.cmp .okc{color:var(--green)}
   <div class="step-head" style="margin-top:40px">
     <span class="step-no">6</span>
     <h2 class="step-name">상법 절차 서류</h2>
-    <span class="step-note">의사록 · 소집통지 · 배당대장</span>
+    <span class="step-note" id="docsStepNote">의사록 · 소집통지 · 배당대장</span>
   </div>
 
   <div class="no-print">
@@ -638,8 +651,9 @@ table.cmp .okc{color:var(--green)}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
       <button class="btn btn-solid" id="btnPrintDocs">선택 서류만 인쇄 / PDF</button>
       <button class="btn btn-ghost" id="btnPrintCalc">산출표만 인쇄 / PDF</button>
+      <button class="btn btn-ghost" id="btnWordDocs">선택 서류 워드(.doc)로 다운로드</button>
     </div>
-    <div class="doc-tip">노란 음영은 회사 상황에 맞게 확인·수정해야 하는 부분입니다. 브라우저에서 그대로 복사해 한글·워드로 옮기셔도 서식이 유지됩니다.</div>
+    <div class="doc-tip">노란 음영은 회사 상황에 맞게 확인·수정해야 하는 부분입니다. [워드(.doc)로 다운로드]를 누르면 상호·주주·금액·날짜가 모두 채워진 상태로 파일이 저장되며, 더블클릭하면 워드·한글에서 바로 열립니다.</div>
   </div>
 
   <div id="docOut"></div>
@@ -808,8 +822,11 @@ $('#mManual').onclick=()=>setMode('manual');
   el.addEventListener('input', ()=>{ fmtInput(el); compute(); });
 });
 let ACTIVE = 0;
+let FINAL = false;         // 초안(false) / 최종안 확정(true)
+let FINAL_DATE = null;
 const planAmt = i => num(document.getElementById('plan'+i));
 document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',()=>{
+  if(FINAL) return;
   ACTIVE = +b.dataset.apply;
   [0,1,2].forEach(i=>{
     document.getElementById('planBox'+i).classList.toggle('on', i===ACTIVE);
@@ -825,6 +842,25 @@ $('#btnAutoPlans').addEventListener('click', ()=>{
   compute();
 });
 $('#resDate').addEventListener('change', compute);
+
+/* ── 최종안 확정 ── */
+function lockPlans(v){
+  ['plan0','plan1','plan2'].forEach(id=>{ document.getElementById(id).disabled = v; });
+  document.querySelectorAll('[data-apply]').forEach(b=> b.disabled = v);
+  $('#btnAutoPlans').disabled = v;
+}
+$('#btnFinalize').addEventListener('click', ()=>{
+  if(!FINAL){
+    if(planAmt(ACTIVE)<=0){ alert('확정할 안(현재 적용중인 안)의 배당총액을 먼저 입력하세요.'); return; }
+    if(!confirm(`${ACTIVE+1}안 (${won(planAmt(ACTIVE))})으로 최종 확정하시겠습니까?\n확정 후에는 1·2·3안 금액을 수정할 수 없습니다. 다시 초안으로 되돌리려면 [확정 해제]를 누르세요.`)) return;
+    FINAL = true; FINAL_DATE = new Date();
+  }else{
+    if(!confirm('확정을 해제하고 초안 상태로 되돌리시겠습니까?')) return;
+    FINAL = false; FINAL_DATE = null;
+  }
+  lockPlans(FINAL);
+  compute();
+});
 
 /* ══════════════════════════════════════════
    한도 계산
@@ -1074,11 +1110,16 @@ function renderLimit(L, allocated){
     v = `<div class="note">배당총액을 입력하면 한도 대비 여유와 이익준비금 적립액을 계산합니다.</div>`;
   }
   $('#limitVerdict').innerHTML = v;
-  $('#reserveNote').innerHTML = TYPE==='regular'
+  const formula = TYPE==='regular'
     ? `<b>정기배당 한도</b> = 순자산액 − 자본금 − (자본준비금 + 이익준비금) − 미실현이익 − <span style="white-space:nowrap">그 결산기에 적립할 이익준비금</span><br>
        이익준비금은 금전배당액의 1/10을 자본금의 1/2에 달할 때까지 적립하므로, 한도는 <code>차감 후 재원 ÷ 1.1</code> 로 수렴합니다.`
     : `<b>중간배당 한도</b> = 직전 결산기 순자산액 − 직전 결산기 자본금 − 직전 결산기까지 적립된 자본준비금·이익준비금 − 직전 정기총회 배당결정액 − 중간배당에 따라 적립할 이익준비금 (상법 §462의3②)<br>
        미실현이익 차감은 정기배당(§462①)의 문언이며, 중간배당 조문에는 열거되어 있지 않습니다. 미실현이익이 큰 법인은 보수적으로 함께 차감해 검토하십시오.`;
+  const limitLabel = TYPE==='regular' ? '정기배당 한도액' : '중간배당 한도액';
+  $('#reserveNote').innerHTML = `${formula}
+    <div style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--rule);font-size:13.5px">
+      <b>${limitLabel} = <span style="color:var(--green-deep);font-family:var(--mono)">${won(L.limit)}</span></b>
+    </div>`;
 }
 
 /* ── 원천세 합계 ── */
@@ -1209,6 +1250,28 @@ function renderCompare(){
   const box = $('#cmpBox');
   const L = computeLimit();
   const plans = [0,1,2].map(i=>planAmt(i));
+
+  const badge = $('#finalBadge');
+  const btnF = $('#btnFinalize');
+  if(badge && btnF){
+    if(FINAL){
+      badge.textContent = `✓ 최종 확정 — ${ACTIVE+1}안 · ${won(planAmt(ACTIVE))} (${fdate(FINAL_DATE||new Date())} 확정)`;
+      badge.className = 'final-badge on';
+      btnF.textContent = '확정 해제';
+      btnF.className = 'btn btn-ghost btn-sm';
+    }else{
+      badge.textContent = '상태: 초안 — 1·2·3안을 비교한 뒤 확정하세요';
+      badge.className = 'final-badge';
+      btnF.textContent = '이 안으로 최종안 확정';
+      btnF.className = 'btn btn-solid btn-sm';
+    }
+  }
+
+  if(FINAL){
+    box.innerHTML = `<div class="note"><b>최종 확정안</b> — ${ACTIVE+1}안 · 배당총액 ${won(planAmt(ACTIVE))}으로 확정되었습니다. 아래 4·5·6단계는 이 안을 기준으로 작성됩니다. 다른 안과의 비교표는 확정 후에는 표시하지 않습니다.</div>`;
+    return;
+  }
+
   if(plans.every(p=>p<=0) || !SH.some(s=>s.ratio||s.amount)){ box.innerHTML=''; return; }
 
   const sims = plans.map(total=>{
@@ -1244,8 +1307,10 @@ function renderCompare(){
       [0,1,2].map(i=>{
         const x = sims[i].rows[idx];
         const lost = x.h.lost, comp = !x.corp && x.r.comprehensive;
-        const mark = lost?'<span class="bad"> 피부양탈락</span>':(comp?'<span class="warnc"> 종합과세</span>':'');
-        return cell(i, `${wonS(x.amt)}<div style="font-size:10.5px;color:var(--ink-3)">세후 ${wonS(x.net)}${mark}</div>`);
+        const markTxt = lost?'피부양탈락':(comp?'종합과세':'');
+        const markCls = lost?'bad':'warnc';
+        const markHtml = markTxt?`<div class="${markCls}" style="font-size:10px;margin-top:1px;font-weight:600">${markTxt}</div>`:'';
+        return cell(i, `${wonS(x.amt)}<div style="font-size:10.5px;color:var(--ink-3)">세후 ${wonS(x.net)}</div>${markHtml}`);
       }).join('')}</tr>`;
   }).join('');
 
@@ -1414,6 +1479,10 @@ function renderDocs(){
   const L = computeLimit();
   const total = SH.reduce((a,s)=>a+(s.amount||0),0);
   const duty = reserveDuty(L.capital, L.ernRes, total);
+  const noteEl = document.getElementById('docsStepNote');
+  if(noteEl) noteEl.textContent = FINAL
+    ? `최종 확정본 — ${ACTIVE+1}안 · ${wonS(total)}원`
+    : '초안 — 1·2·3안 검토 중 · 의사록 · 소집통지 · 배당대장';
   const res = pd($('#resDate').value);
   const perShare = c.shares>0 ? Math.floor(total/c.shares) : 0;
   $('#roPerShare').textContent = perShare? `1주당 ${wonS(perShare)}원`:'';
@@ -1613,6 +1682,56 @@ $('#btnPrintDocs').addEventListener('click', ()=>{ document.body.className='m-do
 $('#btnPrintCalc').addEventListener('click', ()=>{ document.body.className='m-calc'; window.print(); });
 window.addEventListener('afterprint', ()=>{ document.body.className=''; });
 
+/* ══════════════════════════════════════════
+   워드(.doc) 다운로드 — 상호·주주·금액·날짜가 채워진 상태로
+   ══════════════════════════════════════════ */
+function wordDocHtml(bodyHtml, title){
+  const css = `
+    body{font-family:'Batang','바탕','Malgun Gothic',serif;font-size:11pt;line-height:1.9;color:#111}
+    .doc{page-break-after:always;margin-bottom:26pt}
+    .doc:last-child{page-break-after:auto}
+    .doc-title{text-align:center;font-size:16pt;font-weight:bold;letter-spacing:6pt;margin-bottom:4pt}
+    .doc-sub{text-align:center;font-size:9.5pt;color:#666;letter-spacing:1pt;margin-bottom:20pt}
+    p{margin:0 0 9pt;text-align:justify}
+    .kv{margin-bottom:4pt}
+    .kv b{font-weight:normal;color:#444}
+    .art{margin:14pt 0 8pt;font-weight:bold}
+    .ind{margin-left:14pt}
+    .ind2{margin-left:28pt}
+    table.dt{border-collapse:collapse;width:100%;margin:10pt 0;font-size:10pt}
+    table.dt th,table.dt td{border:1px solid #999;padding:5pt 6pt;text-align:center}
+    table.dt th{background:#EFF3F1}
+    table.dt td.r{text-align:right}
+    .sign{margin-top:22pt;text-align:center;line-height:2}
+    .sign .co{font-size:13pt;font-weight:bold;letter-spacing:1pt;margin-top:6pt}
+    .fill{background:#FBF3DC}
+    hr{border:0;border-top:1px solid #ccc;margin:16pt 0}
+    .doc-tip{display:none}
+  `;
+  return `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset='utf-8'><title>${title}</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+  <style>${css}</style></head>
+  <body>${bodyHtml}</body></html>`;
+}
+$('#btnWordDocs').addEventListener('click', ()=>{
+  const out = $('#docOut').innerHTML;
+  if(!PICKED.size || !out.trim() || $('#docOut').querySelector('.note')){
+    alert('다운로드할 서류를 먼저 선택하세요 (위 체크박스).');
+    return;
+  }
+  const c = co();
+  const html = wordDocHtml(out, c.name + ' 배당 서류');
+  const blob = new Blob(['﻿', html], {type:'application/msword'});
+  const a = document.createElement('a');
+  const stamp = new Date();
+  const ymd = stamp.getFullYear()+String(stamp.getMonth()+1).padStart(2,'0')+String(stamp.getDate()).padStart(2,'0');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${c.name}_배당서류_${FINAL?'최종확정':'초안'}_${ymd}.doc`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+
 const _compute = compute;
 compute = function(){ _compute(); renderPick(); renderDocs(); };
 
@@ -1802,6 +1921,101 @@ const dz = $('#drop');
 ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.add('over'); }));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.remove('over'); }));
 dz.addEventListener('drop', e=>{ $('#importLog').innerHTML=''; handleFiles(e.dataTransfer.files); });
+
+/* ══════════════════════════════════════════
+   상태 저장 / 불러오기 — 초안 → 최종안 확정 흐름용
+   ══════════════════════════════════════════ */
+function collectState(){
+  const fields = {};
+  ['netAsset','capital','capRes','ernRes','unreal','priorDiv','plan0','plan1','plan2'].forEach(id=>{ fields[id] = document.getElementById(id).value; });
+  return {
+    v: 1,
+    savedAt: new Date().toISOString(),
+    TYPE, MODE, ACTIVE, FINAL,
+    finalDate: FINAL_DATE ? FINAL_DATE.toISOString() : null,
+    fields,
+    resDate: $('#resDate').value,
+    SH: SH.map(s=>({...s})),
+    co: {
+      coName: $('#coName').value, coCeo: $('#coCeo').value, coAddr: $('#coAddr').value,
+      coFy: $('#coFy').value, coShares: $('#coShares').value, coDirs: $('#coDirs').value,
+      coSmall: $('#coSmall').value, coPayDate: $('#coPayDate').value
+    },
+    picked: [...PICKED]
+  };
+}
+function stampState(){
+  const el = $('#stateStamp');
+  if(!el) return;
+  const nm = $('#coName') ? $('#coName').value.trim() : '';
+  el.textContent = FINAL
+    ? `상태: 최종 확정 — ${ACTIVE+1}안${nm?` · ${nm}`:''}${FINAL_DATE?` · ${fdate(FINAL_DATE)} 확정`:''}`
+    : '상태: 초안 — 상태 저장 파일로 내보낸 뒤, 나중에 불러와 최종안을 확정할 수 있습니다.';
+}
+$('#btnSaveState').addEventListener('click', ()=>{
+  const state = collectState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const c = co();
+  const stamp = new Date();
+  const ymd = stamp.getFullYear()+String(stamp.getMonth()+1).padStart(2,'0')+String(stamp.getDate()).padStart(2,'0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${c.name}_배당설계_${FINAL?'최종확정':'초안'}_${ymd}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+$('#btnLoadState').addEventListener('click', ()=>$('#stateFileIn').click());
+$('#stateFileIn').addEventListener('change', async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    applyState(data);
+  }catch(err){
+    alert('상태 파일을 읽지 못했습니다: '+err.message);
+  }
+  e.target.value = '';
+});
+function applyState(data){
+  if(!data || !data.fields){ alert('올바른 상태 파일이 아닙니다.'); return; }
+  setType(data.TYPE==='interim' ? 'interim' : 'regular');
+  Object.entries(data.fields).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value = v||''; });
+  $('#resDate').value = data.resDate || '';
+
+  SH = (Array.isArray(data.SH) && data.SH.length ? data.SH : [{},{}]).map(s=>newSh(s));
+  uid = Math.max(0, ...SH.map(s=>s.id||0));
+  renderRows();
+
+  MODE = data.MODE==='manual' ? 'manual' : 'prorata';
+  setMode(MODE);
+
+  ACTIVE = [0,1,2].includes(data.ACTIVE) ? data.ACTIVE : 0;
+  [0,1,2].forEach(i=>{
+    document.getElementById('planBox'+i).classList.toggle('on', i===ACTIVE);
+    document.querySelector('[data-apply="'+i+'"]').textContent = i===ACTIVE?'적용중':'적용';
+  });
+
+  if(data.co){
+    $('#coName').value = data.co.coName||''; $('#coCeo').value = data.co.coCeo||'';
+    $('#coAddr').value = data.co.coAddr||''; $('#coFy').value = data.co.coFy||'';
+    $('#coShares').value = data.co.coShares||''; $('#coDirs').value = data.co.coDirs||'3';
+    $('#coSmall').value = data.co.coSmall||'1'; $('#coPayDate').value = data.co.coPayDate||'';
+  }
+
+  PICK_TYPE = TYPE;
+  PICKED = new Set(Array.isArray(data.picked) && data.picked.length ? data.picked
+    : (TYPE==='regular' ? ['bod','agm','ledger'] : ['articles','bodint','ledger']));
+
+  FINAL = !!data.FINAL;
+  FINAL_DATE = data.finalDate ? new Date(data.finalDate) : null;
+  lockPlans(FINAL);
+
+  compute();
+  stampState();
+  alert((FINAL ? '최종 확정' : '초안') + ' 상태를 불러왔습니다. 필요한 항목을 확인한 뒤 계속 진행하세요.');
+}
+
+const _compute2 = compute;
+compute = function(){ _compute2(); stampState(); };
 
 SH=[newSh({rel:'대표이사'}),newSh({rel:'배우자'})];
 setType('regular');
