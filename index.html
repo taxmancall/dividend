@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
   --ink:#10231C;
@@ -213,7 +214,95 @@ table.sh input.money{padding-right:8px}
 .refs li b{font-family:var(--mono);font-size:11px;color:var(--green);margin-right:5px}
 .stamp{margin-top:22px;font-size:11.5px;color:var(--ink-3);line-height:1.7;border-top:1px solid var(--rule-2);padding-top:14px}
 
+/* ── 서류 (의사록 등) ───────────────────── */
+.doc-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.doc-pick label{
+  display:flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:5px;
+  padding:7px 12px;font-size:13px;cursor:pointer;background:#fff;transition:.14s
+}
+.doc-pick label:hover{background:var(--wash-2)}
+.doc-pick input{accent-color:var(--green);width:15px;height:15px}
+.doc-pick label:has(input:checked){border-color:var(--green);background:var(--wash);color:var(--green-deep);font-weight:600}
+.doc{
+  border:1px solid var(--rule);border-radius:6px;background:#fff;
+  padding:30px 34px;margin-bottom:20px;
+  font-family:var(--serif);font-size:14.5px;line-height:1.9;color:#111
+}
+.doc-title{text-align:center;font-size:19px;font-weight:700;letter-spacing:.35em;margin-bottom:6px;text-indent:.35em}
+.doc-sub{text-align:center;font-size:12px;font-family:var(--mono);color:var(--ink-3);letter-spacing:.06em;margin-bottom:22px}
+.doc p{margin-bottom:9px;text-align:justify}
+.doc .kv{display:grid;grid-template-columns:112px 1fr;gap:6px;margin-bottom:3px}
+.doc .kv b{font-weight:400;color:#444}
+.doc .art{margin:14px 0 10px;font-weight:700}
+.doc .ind{padding-left:16px}
+.doc .ind2{padding-left:32px}
+.doc hr{border:0;border-top:1px solid #ccc;margin:20px 0}
+.doc .sign{margin-top:26px;text-align:center;line-height:2.1}
+.doc .sign .co{font-size:16px;font-weight:700;letter-spacing:.08em;margin-top:6px}
+.doc .sign .nm{letter-spacing:.05em}
+.doc table.dt{width:100%;border-collapse:collapse;margin:10px 0;font-family:var(--sans);font-size:12.5px}
+.doc table.dt th,.doc table.dt td{border:1px solid #bbb;padding:6px 8px;text-align:center}
+.doc table.dt th{background:#EFF3F1;font-weight:600}
+.doc table.dt td.r{text-align:right;font-family:var(--mono)}
+.fill{background:#FBF3DC;padding:0 4px;border-radius:2px;box-decoration-break:clone}
+.doc-tip{font-family:var(--sans);font-size:12px;line-height:1.65;color:var(--ink-2);background:var(--wash-2);border-left:3px solid var(--green-soft);padding:9px 12px;margin-bottom:14px;border-radius:0 4px 4px 0}
+
+/* ── 자료 불러오기 ──────────────────────── */
+.drop{
+  border:1.5px dashed var(--rule);border-radius:8px;background:var(--wash-2);
+  padding:20px;text-align:center;transition:.14s
+}
+.drop.over{border-color:var(--green);background:var(--wash)}
+.drop p{font-size:13px;color:var(--ink-2);margin-bottom:9px}
+.drop .small{font-size:11.5px;color:var(--ink-3);margin:10px 0 6px}
+.drop textarea{
+  width:100%;border:1px solid var(--rule);border-radius:5px;padding:9px 11px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.55;resize:vertical;background:#fff
+}
+.log{font-family:var(--mono);font-size:11.5px;line-height:1.75;margin-top:12px}
+.log div{padding:2px 0}
+.log .ok::before{content:'✓ ';color:var(--green)}
+.log .no::before{content:'· ';color:var(--ink-3)}
+.log .er::before{content:'! ';color:var(--red)}
+
+/* ── 시나리오 ───────────────────────────── */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:620px){.plans{grid-template-columns:1fr}}
+.plan{border:1.5px solid var(--rule);border-radius:7px;padding:11px 12px;background:#fff;transition:.14s}
+.plan.on{border-color:var(--green);background:var(--wash);box-shadow:0 0 0 3px rgba(27,107,76,.09)}
+.plan-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.plan-t b{font-family:var(--serif);font-size:15px}
+.plan-t button{
+  border:1px solid var(--rule);background:#fff;color:var(--ink-3);font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:99px;cursor:pointer;font-family:var(--sans)
+}
+.plan.on .plan-t button{background:var(--green);border-color:var(--green);color:#fff}
+.plan .readout{font-size:11px}
+table.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:12.5px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--rule-2);padding:7px 8px;text-align:right}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp thead th{
+  border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:500
+}
+table.cmp thead th.on{color:var(--green-deep);font-weight:700}
+table.cmp td{font-family:var(--mono)}
+table.cmp td.on,table.cmp th.on{background:var(--wash-2)}
+table.cmp tr.sum td{border-top:1.5px solid var(--ink);font-weight:600;padding-top:9px}
+table.cmp tr.meta td{font-size:11.5px;color:var(--ink-2);font-family:var(--sans)}
+table.cmp .bad{color:var(--red);font-weight:600}
+table.cmp .warnc{color:var(--amber)}
+table.cmp .okc{color:var(--green)}
+
 /* ── print ──────────────────────────────── */
+@media print{
+  body.m-calc .docs-wrap{display:none!important}
+  body.m-docs .calc-wrap{display:none!important}
+  body.m-docs .masthead{display:none!important}
+  .doc{border:0;padding:0;margin:0 0 12mm;page-break-after:always;break-after:page}
+  .doc:last-child{page-break-after:auto;break-after:auto}
+  .doc-pick,.doc-tip{display:none!important}
+  .fill{background:transparent;border-bottom:1px dotted #999}
+}
 @media print{
   @page{size:A4;margin:14mm 12mm}
   body{background:#fff;font-size:10.5pt}
@@ -243,8 +332,26 @@ table.sh input.money{padding-right:8px}
   </div>
 </header>
 
-<div class="grid">
+<div class="grid calc-wrap">
 <main>
+
+<!-- STEP 0 -->
+<section class="step no-print" id="importStep">
+  <div class="step-head">
+    <span class="step-no" style="background:var(--ink-3)">0</span>
+    <h2 class="step-name">자료 불러오기</h2>
+    <span class="step-note">재무상태표 · 주식등변동상황명세서</span>
+  </div>
+  <div class="drop" id="drop">
+    <p>재무상태표 · 주식등변동상황명세서 <b>PDF를 끌어놓거나</b>
+      <button class="btn btn-sm" id="btnPick">파일 선택</button> (여러 개 동시 가능)</p>
+    <input type="file" id="fileIn" accept="application/pdf,.txt" multiple hidden>
+    <p class="small">PDF가 이미지 스캔본이면 인식되지 않습니다. 그럴 땐 한글·엑셀에서 표를 복사해 아래에 붙여넣으세요.</p>
+    <textarea id="pasteIn" rows="3" placeholder="재무상태표 또는 주식등변동상황명세서 내용을 붙여넣으세요"></textarea>
+    <div style="margin-top:8px"><button class="btn btn-solid btn-sm" id="btnParse">붙여넣은 내용 읽기</button></div>
+  </div>
+  <div class="log" id="importLog"></div>
+</section>
 
 <!-- STEP 1 -->
 <section class="step">
@@ -329,17 +436,34 @@ table.sh input.money{padding-right:8px}
     <span class="step-note">지분율 · 미성년 · 건강보험 자격</span>
   </div>
 
-  <div class="two">
-    <div class="field">
-      <label for="totalDiv">배당총액 <span class="hint">금전배당 기준</span></label>
-      <div class="money-wrap"><input type="text" class="money" id="totalDiv" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
-      <div class="readout" id="roTotalDiv"></div>
+  <div class="field">
+    <label>배당총액 시나리오 <span class="hint">세 안을 나란히 비교하고, 적용할 안을 고르면 아래 단계가 그 안으로 계산됩니다</span></label>
+    <div class="plans">
+      <div class="plan on" id="planBox0">
+        <div class="plan-t"><b>1안</b><button type="button" data-apply="0">적용중</button></div>
+        <div class="money-wrap"><input type="text" class="money" id="plan0" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+        <div class="readout" id="roPlan0"></div>
+      </div>
+      <div class="plan" id="planBox1">
+        <div class="plan-t"><b>2안</b><button type="button" data-apply="1">적용</button></div>
+        <div class="money-wrap"><input type="text" class="money" id="plan1" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+        <div class="readout" id="roPlan1"></div>
+      </div>
+      <div class="plan" id="planBox2">
+        <div class="plan-t"><b>3안</b><button type="button" data-apply="2">적용</button></div>
+        <div class="money-wrap"><input type="text" class="money" id="plan2" inputmode="numeric" placeholder="0"><span class="won">원</span></div>
+        <div class="readout" id="roPlan2"></div>
+      </div>
     </div>
-    <div class="field">
-      <label for="resDate" id="lblResDate">배당결의일 <span class="hint">정기주주총회일</span></label>
-      <input type="date" id="resDate">
-      <div class="readout" id="roPayDate"></div>
+    <div style="margin-top:8px" class="no-print">
+      <button class="btn btn-sm" id="btnAutoPlans">한도 기준으로 자동 제안 (한도 100% / 70% / 40%)</button>
     </div>
+  </div>
+
+  <div class="field">
+    <label for="resDate" id="lblResDate">배당결의일 <span class="hint">정기주주총회일</span></label>
+    <input type="date" id="resDate" style="max-width:260px">
+    <div class="readout" id="roPayDate"></div>
   </div>
 
   <div class="field">
@@ -373,6 +497,7 @@ table.sh input.money{padding-right:8px}
     <span class="ratio-sum" id="ratioSum"></span>
   </div>
   <div id="shWarn"></div>
+  <div id="cmpBox"></div>
 </section>
 
 <!-- STEP 4 -->
@@ -448,6 +573,74 @@ table.sh input.money{padding-right:8px}
   </div>
 </aside>
 </div>
+
+<!-- ══ 서류 생성 ══════════════════════════ -->
+<section class="docs-wrap">
+  <div class="step-head" style="margin-top:40px">
+    <span class="step-no">6</span>
+    <h2 class="step-name">상법 절차 서류</h2>
+    <span class="step-note">의사록 · 소집통지 · 배당대장</span>
+  </div>
+
+  <div class="no-print">
+    <div class="two">
+      <div class="field">
+        <label for="coName">상호</label>
+        <input type="text" id="coName" placeholder="주식회사 ○○○">
+      </div>
+      <div class="field">
+        <label for="coCeo">대표이사</label>
+        <input type="text" id="coCeo" placeholder="홍길동">
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="coAddr">본점 소재지</label>
+        <input type="text" id="coAddr" placeholder="경기도 부천시 ...">
+      </div>
+      <div class="field">
+        <label for="coFy">사업연도 <span class="hint">기수 / 기간</span></label>
+        <input type="text" id="coFy" placeholder="제10기 (2025.1.1 ~ 2025.12.31)">
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="coShares">발행주식총수 <span class="hint">주</span></label>
+        <div class="money-wrap"><input type="text" class="money" id="coShares" inputmode="numeric" placeholder="20,000"><span class="won">주</span></div>
+        <div class="readout" id="roPerShare"></div>
+      </div>
+      <div class="field">
+        <label for="coDirs">이사 수</label>
+        <select id="coDirs">
+          <option value="3">3명 이상 (이사회 있음)</option>
+          <option value="1">1~2명 (자본금 10억 미만, 이사회 없음)</option>
+        </select>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="coSmall">자본금 규모</label>
+        <select id="coSmall">
+          <option value="1">10억원 미만 (소규모회사 특례 적용)</option>
+          <option value="0">10억원 이상</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="coPayDate">배당금 지급예정일 <span class="hint">결의일부터 1개월 내</span></label>
+        <input type="date" id="coPayDate">
+      </div>
+    </div>
+
+    <div class="doc-pick" id="docPick"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+      <button class="btn btn-solid" id="btnPrintDocs">선택 서류만 인쇄 / PDF</button>
+      <button class="btn btn-ghost" id="btnPrintCalc">산출표만 인쇄 / PDF</button>
+    </div>
+    <div class="doc-tip">노란 음영은 회사 상황에 맞게 확인·수정해야 하는 부분입니다. 브라우저에서 그대로 복사해 한글·워드로 옮기셔도 서식이 유지됩니다.</div>
+  </div>
+
+  <div id="docOut"></div>
+</section>
 </div>
 
 <script>
@@ -607,9 +800,26 @@ $('#mProrata').onclick=()=>setMode('prorata');
 $('#mManual').onclick=()=>setMode('manual');
 
 /* ── 금액 입력 포맷 ── */
-['netAsset','capital','capRes','ernRes','unreal','priorDiv','totalDiv'].forEach(id=>{
+['netAsset','capital','capRes','ernRes','unreal','priorDiv','plan0','plan1','plan2'].forEach(id=>{
   const el = document.getElementById(id);
   el.addEventListener('input', ()=>{ fmtInput(el); compute(); });
+});
+let ACTIVE = 0;
+const planAmt = i => num(document.getElementById('plan'+i));
+document.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',()=>{
+  ACTIVE = +b.dataset.apply;
+  [0,1,2].forEach(i=>{
+    document.getElementById('planBox'+i).classList.toggle('on', i===ACTIVE);
+    document.querySelector('[data-apply="'+i+'"]').textContent = i===ACTIVE?'적용중':'적용';
+  });
+  compute();
+}));
+$('#btnAutoPlans').addEventListener('click', ()=>{
+  const L = computeLimit();
+  if(L.limit<=0){ alert('먼저 재무상태표 항목을 입력하거나 불러오세요.'); return; }
+  const r = v => Math.floor(v/100000)*100000;
+  setMoney('plan0', r(L.limit)); setMoney('plan1', r(L.limit*0.7)); setMoney('plan2', r(L.limit*0.4));
+  compute();
 });
 $('#resDate').addEventListener('change', compute);
 
@@ -750,11 +960,12 @@ function nhisEffect(s, r){
    ══════════════════════════════════════════ */
 function compute(){
   // 금액 readout
-  const ros = {netAsset:'roNetAsset',capital:'roCapital',capRes:'roCapRes',ernRes:'roErnRes',unreal:'roUnreal',priorDiv:'roPriorDiv',totalDiv:'roTotalDiv'};
+  const ros = {netAsset:'roNetAsset',capital:'roCapital',capRes:'roCapRes',ernRes:'roErnRes',unreal:'roUnreal',priorDiv:'roPriorDiv'};
   for(const k in ros){ document.getElementById(ros[k]).textContent = korMoney(num(document.getElementById(k))); }
+  [0,1,2].forEach(i=>{ document.getElementById('roPlan'+i).textContent = korMoney(planAmt(i)); });
 
   const L = computeLimit();
-  const total = num($('#totalDiv'));
+  const total = planAmt(ACTIVE);
 
   // 지분율 안분
   const ratioSum = SH.reduce((a,s)=>a+(s.ratio||0),0);
@@ -793,6 +1004,7 @@ function compute(){
   renderWht();
   renderResults();
   renderFlags(L, allocated);
+  renderCompare();
   renderSchedule();
 }
 
@@ -980,6 +1192,79 @@ function renderFlags(L, allocated){
   }).join('');
 }
 
+/* ── 1안 / 2안 / 3안 비교 ────────────────── */
+function allocate(total){
+  const w = SH.map(s => MODE==='manual' ? (s.amount||0) : (s.ratio||0));
+  const sum = w.reduce((a,b)=>a+b,0);
+  if(sum<=0) return SH.map(()=>0);
+  const out = w.map(x=>Math.floor(total*x/sum/10)*10);
+  const diff = total - out.reduce((a,b)=>a+b,0);
+  if(out.length) out[out.length-1] += diff;
+  return out;
+}
+function renderCompare(){
+  const box = $('#cmpBox');
+  const L = computeLimit();
+  const plans = [0,1,2].map(i=>planAmt(i));
+  if(plans.every(p=>p<=0) || !SH.some(s=>s.ratio||s.amount)){ box.innerHTML=''; return; }
+
+  const sims = plans.map(total=>{
+    const amts = allocate(total);
+    const rows = SH.map((s,i)=>{
+      const t = Object.assign({}, s, {amount:amts[i]});
+      const r = shTax(t);
+      const h = nhisEffect(t, r);
+      const corp = s.rel==='법인주주';
+      return {s, amt:amts[i], r, h, corp,
+        burden: corp?0:(r.wht + r.whtL + (r.extraTax||0) + (r.extraLocal||0)),
+        net: corp? amts[i] : amts[i]-r.wht-r.whtL-(r.extraTax||0)-(r.extraLocal||0)};
+    });
+    return {
+      total, rows,
+      wht: rows.reduce((a,x)=>a+(x.corp?0:x.r.wht+x.r.whtL),0),
+      burden: rows.reduce((a,x)=>a+x.burden,0),
+      net: rows.reduce((a,x)=>a+x.net,0),
+      comp: rows.filter(x=>!x.corp && x.r.comprehensive).length,
+      lost: rows.filter(x=>x.h.lost).length,
+      over: total - L.limit
+    };
+  });
+
+  const cell=(i,v,extra='')=>`<td class="${i===ACTIVE?'on':''} ${extra}">${v}</td>`;
+  const head = `<thead><tr><th>구분</th>${[0,1,2].map(i=>
+    `<th class="${i===ACTIVE?'on':''}">${i+1}안${plans[i]?'<br>'+wonS(plans[i]):''}</th>`).join('')}</tr></thead>`;
+
+  const shRows = SH.map((s,idx)=>{
+    if(!s.name && !s.ratio && !s.amount) return '';
+    const tags = s.minor?' <span class="tag minor" style="font-size:9px">미성년</span>':'';
+    return `<tr><td>${s.name||'○○○'} <span style="color:var(--ink-3);font-size:11px">${s.ratio||0}%</span>${tags}</td>${
+      [0,1,2].map(i=>{
+        const x = sims[i].rows[idx];
+        const lost = x.h.lost, comp = !x.corp && x.r.comprehensive;
+        const mark = lost?'<span class="bad"> 피부양탈락</span>':(comp?'<span class="warnc"> 종합과세</span>':'');
+        return cell(i, `${wonS(x.amt)}<div style="font-size:10.5px;color:var(--ink-3)">세후 ${wonS(x.net)}${mark}</div>`);
+      }).join('')}</tr>`;
+  }).join('');
+
+  box.innerHTML = `
+  <table class="cmp">
+    ${head}
+    <tbody>
+      ${shRows}
+      <tr class="sum"><td>배당총액</td>${[0,1,2].map(i=>cell(i,wonS(sims[i].total))).join('')}</tr>
+      <tr><td>원천징수 합계 (15.4%)</td>${[0,1,2].map(i=>cell(i,wonS(sims[i].wht))).join('')}</tr>
+      <tr><td>총 세부담 (종소세 정산 포함)</td>${[0,1,2].map(i=>cell(i,wonS(sims[i].burden))).join('')}</tr>
+      <tr><td>주주 실수령 합계</td>${[0,1,2].map(i=>cell(i,wonS(sims[i].net))).join('')}</tr>
+      <tr><td>실효 부담률</td>${[0,1,2].map(i=>cell(i, sims[i].total? (sims[i].burden/sims[i].total*100).toFixed(1)+'%':'-')).join('')}</tr>
+      <tr class="meta"><td>배당한도 (${wonS(L.limit)}원)</td>${[0,1,2].map(i=>cell(i,
+        sims[i].total<=0?'-':(sims[i].over>0?`<span class="bad">${wonS(sims[i].over)} 초과</span>`:`<span class="okc">여유 ${wonS(-sims[i].over)}</span>`))).join('')}</tr>
+      <tr class="meta"><td>금융소득 종합과세 대상</td>${[0,1,2].map(i=>cell(i, sims[i].comp?`<span class="warnc">${sims[i].comp}명</span>`:'없음')).join('')}</tr>
+      <tr class="meta"><td>건강보험 피부양자 탈락</td>${[0,1,2].map(i=>cell(i, sims[i].lost?`<span class="bad">${sims[i].lost}명</span>`:'없음')).join('')}</tr>
+    </tbody>
+  </table>
+  <div class="note">각 안의 <b>적용</b> 버튼을 누르면 아래 4·5·6단계(주주별 상세, 납부일정, 의사록)가 그 안 기준으로 다시 계산됩니다. 세부담은 원천징수세액에 종합과세 주주의 5월 추가납부 예상액을 더한 금액입니다.</div>`;
+}
+
 /* ── 일정 ── */
 function renderSchedule(){
   const v = $('#resDate').value;
@@ -1040,7 +1325,7 @@ $('#btnSample').addEventListener('click', ()=>{
   setMoney('capRes',     20_000_000);
   setMoney('ernRes',     15_000_000);
   setMoney('unreal',              0);
-  setMoney('totalDiv',  200_000_000);
+  setMoney('plan0',  60_000_000); setMoney('plan1', 40_000_000); setMoney('plan2', 20_000_000);
   $('#resDate').value = new Date().getFullYear()+'-03-25';
   SH = [
     newSh({name:'김대표', rel:'대표이사', ratio:60, nhis:'직장', otherInc:120000000}),
@@ -1051,12 +1336,449 @@ $('#btnSample').addEventListener('click', ()=>{
 });
 
 $('#btnReset').addEventListener('click', ()=>{
-  ['netAsset','capital','capRes','ernRes','unreal','priorDiv','totalDiv'].forEach(id=>document.getElementById(id).value='');
+  ['netAsset','capital','capRes','ernRes','unreal','priorDiv','plan0','plan1','plan2'].forEach(id=>document.getElementById(id).value='');
   $('#resDate').value='';
   SH=[newSh(),newSh()];
   setType('regular'); setMode('prorata');
   renderRows(); compute();
 });
+
+/* ══════════════════════════════════════════
+   상법 절차 서류
+   ══════════════════════════════════════════ */
+const F = s => `<span class="fill">${s}</span>`;
+function kdate(d){ return d ? `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일` : F('____년 __월 __일'); }
+function pd(v){ return v ? new Date(v+'T00:00:00') : null; }
+const co = ()=>({
+  name: $('#coName').value.trim() || '주식회사 ○○○',
+  ceo:  $('#coCeo').value.trim()  || '○○○',
+  addr: $('#coAddr').value.trim() || '○○○○',
+  fy:   $('#coFy').value.trim()   || '제○기 (20__.1.1 ~ 20__.12.31)',
+  shares: num($('#coShares')),
+  dirs: $('#coDirs').value,
+  small: $('#coSmall').value==='1',
+  pay: pd($('#coPayDate').value)
+});
+const DOCS_R = [
+  ['bod','이사회 의사록 (재무제표 승인·주총 소집)'],
+  ['notice','주주총회 소집통지서'],
+  ['agm','정기주주총회 의사록'],
+  ['written','주주 전원 동의 서면결의서'],
+  ['ledger','배당금 지급대장']
+];
+const DOCS_I = [
+  ['articles','정관 중간배당 조항 (예시)'],
+  ['record','배당기준일 설정 공고'],
+  ['bodint','이사회 의사록 (중간배당 결의)'],
+  ['egm','주주총회 의사록 (이사 1~2인 회사)'],
+  ['ledger','배당금 지급대장']
+];
+let PICKED = new Set(['bod','agm','ledger']);
+let PICK_TYPE = null;
+
+function renderPick(){
+  const list = TYPE==='regular'?DOCS_R:DOCS_I;
+  if(PICK_TYPE!==TYPE){
+    PICK_TYPE = TYPE;
+    PICKED = TYPE==='regular' ? new Set(['bod','agm','ledger'])
+                              : new Set(['articles','bodint','ledger']);
+  }
+  $('#docPick').innerHTML = list.map(([k,t])=>
+    `<label><input type="checkbox" data-doc="${k}" ${PICKED.has(k)?'checked':''}>${t}</label>`).join('');
+}
+$('#docPick').addEventListener('change', e=>{
+  const k = e.target.dataset.doc; if(!k) return;
+  e.target.checked ? PICKED.add(k) : PICKED.delete(k);
+  renderDocs();
+});
+['coName','coCeo','coAddr','coFy','coDirs','coSmall','coPayDate'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderDocs);
+  document.getElementById(id).addEventListener('change', renderDocs);
+});
+$('#coShares').addEventListener('input', ()=>{ fmtInput($('#coShares')); renderDocs(); });
+
+function signBlock(c, d, who){
+  return `<div class="sign">
+    ${kdate(d)}
+    <div class="co">${c.name}</div>
+    <div style="font-size:12.5px;color:#555">${c.addr}</div>
+    <div style="margin-top:12px" class="nm">${who}</div>
+  </div>`;
+}
+
+function renderDocs(){
+  const c = co();
+  const L = computeLimit();
+  const total = SH.reduce((a,s)=>a+(s.amount||0),0);
+  const duty = reserveDuty(L.capital, L.ernRes, total);
+  const res = pd($('#resDate').value);
+  const perShare = c.shares>0 ? Math.floor(total/c.shares) : 0;
+  $('#roPerShare').textContent = perShare? `1주당 ${wonS(perShare)}원`:'';
+  const noticeDate = res ? addDays(res, c.small ? -10 : -14) : null;
+  const payDate = c.pay || (res ? addMonths(res,1) : null);
+  const dirLine = c.dirs==='1'
+    ? `대표이사  ${c.ceo}　(인)`
+    : `대표이사  ${c.ceo}　(인)<br>이　　사  ${F('○ ○ ○')}　(인)<br>이　　사  ${F('○ ○ ○')}　(인)`;
+
+  const out = [];
+
+  /* ── 정기배당 ── */
+  if(TYPE==='regular'){
+    if(PICKED.has('bod')) out.push(`<div class="doc">
+      <div class="doc-title">이사회 의사록</div>
+      <div class="doc-sub">재무제표 승인 및 정기주주총회 소집의 건</div>
+      <div class="kv"><b>1. 일　　시</b><span>${res?kdate(addDays(res,-15)):F('____년 __월 __일')} ${F('오전 10시')}</span></div>
+      <div class="kv"><b>2. 장　　소</b><span>본점 회의실 (${c.addr})</span></div>
+      <div class="kv"><b>3. 이사 총수</b><span>${F(c.dirs==='1'?'1':'3')}명 / 출석이사 ${F(c.dirs==='1'?'1':'3')}명</span></div>
+      <p style="margin-top:14px">대표이사 ${c.ceo}은(는) 의장석에 등단하여 위와 같이 법정수에 달하는 이사가 출석하여 본 이사회가 적법하게 성립되었음을 알리고 개회를 선언한 후, 다음 의안을 부의하다.</p>
+      <div class="art">제1호 의안 : ${c.fy} 재무제표 및 이익잉여금처분계산서(안) 승인의 건</div>
+      <p class="ind">의장은 ${c.fy} 재무제표와 아래 내용의 이익잉여금처분계산서(안)을 정기주주총회에 제출할 것을 제안하다.</p>
+      <p class="ind2">· 현금배당 총액 : ${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</p>
+      <p class="ind2">· 이익준비금 적립액 : ${won(duty)} (상법 제458조)</p>
+      <p class="ind2">· 상법 제462조 제1항에 따른 배당가능이익 한도 : ${won(L.limit)}</p>
+      <div class="art">제2호 의안 : ${c.fy} 정기주주총회 소집의 건</div>
+      <p class="ind">· 일시 : ${kdate(res)} ${F('오전 10시')}</p>
+      <p class="ind">· 장소 : 본점 회의실</p>
+      <p class="ind">· 회의의 목적사항</p>
+      <p class="ind2">제1호 의안 : ${c.fy} 재무제표 승인의 건</p>
+      <p class="ind2">제2호 의안 : 이익잉여금처분계산서 승인의 건 (현금배당)</p>
+      <p class="ind2">제3호 의안 : ${F('이사 보수한도 승인의 건')}</p>
+      <p style="margin-top:12px">의장이 위 각 의안을 부의한바 출석이사 전원의 찬성으로 원안대로 가결하다. 의장은 이상으로써 회의의 목적사항을 모두 종료하였으므로 폐회를 선언하다.</p>
+      <p>위 결의를 명확히 하기 위하여 이 의사록을 작성하고 출석이사 전원이 기명날인하다.</p>
+      ${signBlock(c, res?addDays(res,-15):null, dirLine)}
+    </div>`);
+
+    if(PICKED.has('notice')) out.push(`<div class="doc">
+      <div class="doc-title">주주총회 소집통지서</div>
+      <div class="doc-sub">상법 제363조${c.small?' (자본금 10억원 미만 — 총회일 10일 전 통지)':' (총회일 2주 전 통지)'}</div>
+      <p>주주 여러분의 건승을 기원합니다. 당사는 상법 및 정관에 따라 ${c.fy} 정기주주총회를 다음과 같이 개최하오니 참석하여 주시기 바랍니다.</p>
+      <div class="art">— 다　음 —</div>
+      <div class="kv"><b>1. 일　　시</b><span>${kdate(res)} ${F('오전 10시')}</span></div>
+      <div class="kv"><b>2. 장　　소</b><span>본점 회의실 (${c.addr})</span></div>
+      <div class="kv"><b>3. 목적사항</b><span>제1호 : ${c.fy} 재무제표 승인의 건<br>제2호 : 이익잉여금처분계산서 승인의 건 (현금배당 ${won(total)})<br>제3호 : ${F('이사 보수한도 승인의 건')}</span></div>
+      <p style="margin-top:12px">※ 재무제표 및 감사보고서는 총회일 1주 전부터 본점에 비치하여 열람하실 수 있습니다 (상법 제448조).</p>
+      <p>※ 직접 참석이 어려우신 경우 위임장을 제출하여 의결권을 행사하실 수 있습니다.</p>
+      ${signBlock(c, noticeDate, `대표이사  ${c.ceo}　(인)`)}
+    </div>`);
+
+    if(PICKED.has('agm')){
+      const shareRows = SH.filter(s=>s.name||s.ratio).map(s=>{
+        const cnt = c.shares? Math.round(c.shares*(s.ratio||0)/100):0;
+        return `<tr><td>${s.name||'○○○'}</td><td>${(s.ratio||0)}%</td><td class="r">${cnt?wonS(cnt):'-'}</td><td class="r">${wonS(s.amount||0)}</td></tr>`;
+      }).join('');
+      out.push(`<div class="doc">
+      <div class="doc-title">정기주주총회 의사록</div>
+      <div class="doc-sub">${c.fy}</div>
+      <div class="kv"><b>1. 일　　시</b><span>${kdate(res)} ${F('오전 10시')}</span></div>
+      <div class="kv"><b>2. 장　　소</b><span>본점 회의실 (${c.addr})</span></div>
+      <div class="kv"><b>3. 출석현황</b><span>발행주식총수 ${c.shares?wonS(c.shares)+'주':F('_____주')} / 의결권 있는 주식총수 ${c.shares?wonS(c.shares)+'주':F('_____주')}<br>출석주주 ${F(String(SH.filter(s=>s.name).length||'__'))}명 / 출석주식수 ${F('_____주')}</span></div>
+      <p style="margin-top:14px">대표이사 ${c.ceo}은(는) 정관에 따라 의장석에 등단하여 위와 같이 발행주식총수의 과반수에 해당하는 주식을 가진 주주가 출석하여 본 총회가 적법하게 성립되었음을 알리고 개회를 선언한 후, 다음 의안을 부의하다.</p>
+      <div class="art">제1호 의안 : ${c.fy} 재무제표 승인의 건</div>
+      <p class="ind">의장은 ${c.fy} 재무상태표·손익계산서 및 이익잉여금처분계산서를 낭독하고 그 승인을 구한바, 출석주주 의결권의 과반수와 발행주식총수의 4분의 1 이상의 찬성으로 원안대로 승인가결하다.</p>
+      <div class="art">제2호 의안 : 이익잉여금처분계산서 승인의 건 (현금배당)</div>
+      <p class="ind">의장은 상법 제462조 제1항에 따른 배당가능이익 한도액이 ${won(L.limit)}임을 설명하고, 그 범위 내에서 아래와 같이 이익을 배당할 것을 제안한바 출석주주 의결권의 과반수와 발행주식총수의 4분의 1 이상의 찬성으로 원안대로 승인가결하다.</p>
+      <p class="ind2">가. 배당의 종류 : 금전배당</p>
+      <p class="ind2">나. 배당 총액 : ${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</p>
+      <p class="ind2">다. 배당기준일 : ${F('사업연도 말일 현재 주주명부에 등재된 주주')}</p>
+      <p class="ind2">라. 지급예정일 : ${kdate(payDate)} (상법 제464조의2에 따라 결의일부터 1개월 이내)</p>
+      <p class="ind2">마. 이익준비금 적립 : ${won(duty)} (상법 제458조, 자본금의 2분의 1 도달 시까지 배당액의 10분의 1)</p>
+      ${shareRows?`<table class="dt"><thead><tr><th>주주</th><th>지분율</th><th>주식수</th><th>배당금액</th></tr></thead><tbody>${shareRows}</tbody></table>`:''}
+      <p style="margin-top:12px">의장은 이상으로써 회의의 목적사항을 모두 종료하였으므로 폐회를 선언하다.</p>
+      <p>위 결의를 명확히 하기 위하여 이 의사록을 작성하고 의장과 출석이사가 기명날인하다.</p>
+      ${signBlock(c, res, `의장 대표이사  ${c.ceo}　(인)${c.dirs==='1'?'':`<br>이　　사  ${F('○ ○ ○')}　(인)`}`)}
+    </div>`);
+    }
+
+    if(PICKED.has('written')) out.push(`<div class="doc">
+      <div class="doc-title">주주총회 서면결의서</div>
+      <div class="doc-sub">상법 제363조 제4항 — 자본금 총액 10억원 미만 회사</div>
+      <p>당 회사는 자본금 총액이 10억원 미만인 회사로서, 주주 전원의 동의에 따라 소집절차를 생략하고 아래 결의사항에 대하여 서면에 의한 결의로써 주주총회의 결의를 갈음한다.</p>
+      <div class="art">결의사항</div>
+      <p class="ind">1. ${c.fy} 재무제표를 원안대로 승인한다.</p>
+      <p class="ind">2. 이익잉여금처분계산서를 원안대로 승인하고, 아래와 같이 금전배당을 실시한다.</p>
+      <p class="ind2">· 배당총액 ${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</p>
+      <p class="ind2">· 이익준비금 적립 ${won(duty)}</p>
+      <p class="ind2">· 지급예정일 ${kdate(payDate)}</p>
+      <p style="margin-top:12px">위 결의사항에 대하여 주주 전원이 동의하므로 ${kdate(res)}자로 주주총회의 결의가 있는 것으로 본다.</p>
+      <table class="dt"><thead><tr><th>주주</th><th>지분율</th><th>동의 서명</th></tr></thead><tbody>
+      ${SH.filter(s=>s.name||s.ratio).map(s=>`<tr><td>${s.name||'○○○'}</td><td>${s.ratio||0}%</td><td style="height:34px">(인)</td></tr>`).join('')}
+      </tbody></table>
+      ${signBlock(c, res, `대표이사  ${c.ceo}　(인)`)}
+    </div>`);
+  }
+
+  /* ── 중간배당 ── */
+  if(TYPE==='interim'){
+    if(PICKED.has('articles')) out.push(`<div class="doc">
+      <div class="doc-title">정관 조항 (예시)</div>
+      <div class="doc-sub">중간배당 — 상법 제462조의3 제1항</div>
+      <p><b>제○조 (중간배당)</b></p>
+      <p class="ind">① 회사는 ${c.dirs==='1'?'주주총회':'이사회'}의 결의로 사업연도 중 1회에 한하여 일정한 날을 정하여 그 날의 주주에게 상법 제462조의3에 따른 중간배당을 할 수 있다.</p>
+      <p class="ind">② 제1항의 결의는 제1항의 기준일 이후 45일 이내에 하여야 한다.</p>
+      <p class="ind">③ 중간배당은 직전 결산기의 재무상태표상의 순자산액에서 상법 제462조의3 제2항 각 호의 금액을 공제한 액을 한도로 한다.</p>
+      <p class="ind">④ 사업연도 개시일 이후 제1항의 기준일 이전에 신주를 발행한 경우 신주는 직전 사업연도 말에 발행된 것으로 본다.</p>
+      <div class="doc-tip" style="margin-top:16px">정관에 위 조항이 <b>없으면 중간배당 결의 자체가 효력이 없습니다.</b> 조항이 없다면 먼저 주주총회 특별결의(출석주주 의결권 2/3 이상 + 발행주식총수 1/3 이상)로 정관을 변경해야 하며, 정관변경은 등기사항이 아니므로 등기는 불필요하나 변경 주총 의사록을 보관해야 합니다.</div>
+    </div>`);
+
+    if(PICKED.has('record')) out.push(`<div class="doc">
+      <div class="doc-title">기 준 일 설 정 공 고</div>
+      <div class="doc-sub">상법 제354조</div>
+      <p>당 회사는 중간배당을 받을 주주를 확정하기 위하여 다음과 같이 기준일을 설정하였음을 공고합니다.</p>
+      <div class="kv" style="margin-top:12px"><b>1. 기 준 일</b><span>${F('20__년 __월 __일')}</span></div>
+      <div class="kv"><b>2. 목　　적</b><span>중간배당을 받을 주주 확정</span></div>
+      <p style="margin-top:12px">위 기준일 현재 주주명부에 기재된 주주를 중간배당을 받을 권리자로 확정합니다.</p>
+      <div class="doc-tip" style="margin-top:14px">기준일은 그 2주 전에 공고해야 합니다. 다만 <b>정관에 기준일이 정해져 있으면 공고를 생략</b>할 수 있으므로(상법 제354조 제4항 단서), 비상장 소규모법인은 정관에 기준일을 명시해 두는 편이 실무상 간편합니다.</div>
+      ${signBlock(c, null, `대표이사  ${c.ceo}　(인)`)}
+    </div>`);
+
+    if(PICKED.has('bodint')) out.push(`<div class="doc">
+      <div class="doc-title">이사회 의사록</div>
+      <div class="doc-sub">중간배당 결의의 건</div>
+      <div class="kv"><b>1. 일　　시</b><span>${kdate(res)} ${F('오전 10시')}</span></div>
+      <div class="kv"><b>2. 장　　소</b><span>본점 회의실 (${c.addr})</span></div>
+      <div class="kv"><b>3. 이사 총수</b><span>${F('3')}명 / 출석이사 ${F('3')}명</span></div>
+      <p style="margin-top:14px">대표이사 ${c.ceo}은(는) 의장석에 등단하여 위와 같이 법정수에 달하는 이사가 출석하여 본 이사회가 적법하게 성립되었음을 알리고 개회를 선언한 후, 다음 의안을 부의하다.</p>
+      <div class="art">제1호 의안 : 중간배당 결의의 건</div>
+      <p class="ind">의장은 당 회사 정관 제${F('○')}조 및 상법 제462조의3에 근거하여 아래와 같이 중간배당을 실시할 것을 제안하다.</p>
+      <p class="ind2">가. 배당의 종류 : 금전배당</p>
+      <p class="ind2">나. 배당기준일 : ${F('20__년 __월 __일')} 현재 주주명부상 주주</p>
+      <p class="ind2">다. 배당 총액 : ${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</p>
+      <p class="ind2">라. 지급예정일 : ${kdate(payDate)}</p>
+      <p class="ind2">마. 이익준비금 적립액 : ${won(duty)}</p>
+      <p class="ind">의장은 상법 제462조의3 제2항에 따라 직전 결산기 재무상태표를 기준으로 산정한 중간배당 한도액이 <b>${won(L.limit)}</b>이며, 위 배당총액이 그 범위 내임을 별첨 산출내역으로 설명하다.</p>
+      <p class="ind">아울러 의장은 당해 결산기의 예상 실적에 비추어 결산기 대차대조표상의 순자산액이 상법 제462조 제1항 각 호의 금액의 합계액에 미치지 못할 우려가 없음을 확인하다 (상법 제462조의3 제4항).</p>
+      <p style="margin-top:12px">의장이 위 의안을 부의한바 출석이사 전원의 찬성으로 원안대로 가결하다.</p>
+      <p>위 결의를 명확히 하기 위하여 이 의사록을 작성하고 출석이사 전원이 기명날인하다.</p>
+      <p style="font-size:13px;color:#555;margin-top:10px">별첨 : 중간배당 한도 산출내역 1부, 직전 결산기 재무상태표 사본 1부</p>
+      ${signBlock(c, res, dirLine)}
+    </div>`);
+
+    if(PICKED.has('egm')) out.push(`<div class="doc">
+      <div class="doc-title">임시주주총회 의사록</div>
+      <div class="doc-sub">중간배당 결의의 건 — 상법 제383조 제4항·제6항 (이사 1~2인 회사)</div>
+      <p>당 회사는 자본금 총액이 10억원 미만으로 이사를 ${F('1')}명 두고 있어 이사회를 구성하지 아니하므로, 상법 제383조 제4항·제6항에 따라 이사회의 권한사항인 중간배당을 주주총회의 결의로 정한다.</p>
+      <div class="kv" style="margin-top:12px"><b>1. 일　　시</b><span>${kdate(res)} ${F('오전 10시')}</span></div>
+      <div class="kv"><b>2. 장　　소</b><span>본점 회의실 (${c.addr})</span></div>
+      <div class="kv"><b>3. 출석현황</b><span>발행주식총수 ${c.shares?wonS(c.shares)+'주':F('_____주')} / 출석주식수 ${F('_____주')}</span></div>
+      <div class="art">제1호 의안 : 중간배당 결의의 건</div>
+      <p class="ind">정관 제${F('○')}조 및 상법 제462조의3에 근거하여 아래와 같이 중간배당을 실시하기로 하고, 출석주주 의결권의 과반수와 발행주식총수의 4분의 1 이상의 찬성으로 원안대로 가결하다.</p>
+      <p class="ind2">· 배당기준일 : ${F('20__년 __월 __일')}</p>
+      <p class="ind2">· 배당총액 : ${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</p>
+      <p class="ind2">· 지급예정일 : ${kdate(payDate)}</p>
+      <p class="ind2">· 이익준비금 적립액 : ${won(duty)}</p>
+      <p class="ind2">· 중간배당 한도액 : ${won(L.limit)} (상법 제462조의3 제2항)</p>
+      ${signBlock(c, res, `의장 대표이사  ${c.ceo}　(인)`)}
+    </div>`);
+  }
+
+  /* ── 공통 : 배당대장 ── */
+  if(PICKED.has('ledger')){
+    let ts=0,tl=0,tn=0;
+    const rows = SH.filter(s=>(s.amount||0)>0).map(s=>{
+      const isCorp = s.rel==='법인주주';
+      const r = shTax(s);
+      const t = isCorp?0:r.wht, l = isCorp?0:r.whtL, n = (s.amount||0)-t-l;
+      ts+=t; tl+=l; tn+=n;
+      const cnt = c.shares? Math.round(c.shares*(s.ratio||0)/100):0;
+      return `<tr><td>${s.name||'○○○'}</td><td>${s.rel}</td><td class="r">${cnt?wonS(cnt):'-'}</td><td>${s.ratio||0}%</td>
+        <td class="r">${wonS(s.amount)}</td><td class="r">${wonS(t)}</td><td class="r">${wonS(l)}</td><td class="r">${wonS(n)}</td><td></td></tr>`;
+    }).join('');
+    const deemed = res ? (res.getMonth()>=10 ? endOfMonth(res.getFullYear()+1,1) : addMonths(res,3)) : null;
+    out.push(`<div class="doc">
+      <div class="doc-title">배당금 지급대장</div>
+      <div class="doc-sub">${c.fy} ${TYPE==='interim'?'중간배당':'정기배당'}</div>
+      <div class="kv"><b>결 의 일</b><span>${kdate(res)}</span></div>
+      <div class="kv"><b>지급예정일</b><span>${kdate(payDate)}</span></div>
+      <div class="kv"><b>배당총액</b><span>${won(total)}${perShare?` (1주당 ${wonS(perShare)}원)`:''}</span></div>
+      <table class="dt" style="margin-top:14px">
+        <thead><tr><th>주주</th><th>관계</th><th>주식수</th><th>지분율</th><th>배당금액</th><th>소득세<br>14%</th><th>지방소득세<br>1.4%</th><th>실지급액</th><th>영수<br>(서명)</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="9" style="padding:20px">주주와 배당금액을 입력하세요</td></tr>'}
+        <tr style="background:#F3F6F4;font-weight:600"><td colspan="4">합　계</td><td class="r">${wonS(total)}</td><td class="r">${wonS(ts)}</td><td class="r">${wonS(tl)}</td><td class="r">${wonS(tn)}</td><td></td></tr></tbody>
+      </table>
+      <p style="font-family:var(--sans);font-size:12px;line-height:1.7;margin-top:10px">
+      · 배당금은 주주 명의의 계좌로 이체하고 이체확인증을 이 대장에 첨부합니다.<br>
+      · 결의일부터 3개월이 되는 날${deemed?` (${fdate(deemed)})`:''}까지 지급하지 않으면 그 날 지급한 것으로 보아 원천징수의무가 발생합니다 (소득세법 제131조 제1항).<br>
+      · 미지급 시에도 원천세는 납부해야 하므로, 미지급배당금 계정으로 이월할 경우 자금계획을 함께 검토합니다.</p>
+      ${signBlock(c, payDate, `대표이사  ${c.ceo}　(인)`)}
+    </div>`);
+  }
+
+  $('#docOut').innerHTML = out.join('') || `<div class="note">생성할 서류를 선택하세요.</div>`;
+}
+
+$('#btnPrintDocs').addEventListener('click', ()=>{ document.body.className='m-docs'; window.print(); });
+$('#btnPrintCalc').addEventListener('click', ()=>{ document.body.className='m-calc'; window.print(); });
+window.addEventListener('afterprint', ()=>{ document.body.className=''; });
+
+const _compute = compute;
+compute = function(){ _compute(); renderPick(); renderDocs(); };
+
+/* ══════════════════════════════════════════
+   자료 불러오기 — 재무상태표 / 주식등변동상황명세서
+   ══════════════════════════════════════════ */
+function logLine(cls, msg){ $('#importLog').insertAdjacentHTML('beforeend', `<div class="${cls}">${msg}</div>`); }
+function toNum(t){
+  if(!t) return NaN;
+  const neg = /^\(.*\)$/.test(t);
+  const v = Number(t.replace(/[^\d.-]/g,''));
+  return isNaN(v)?NaN:(neg?-v:v);
+}
+function normalizeText(t){
+  return t.replace(/\u00A0/g,' ')
+    .split(/\r?\n/)
+    .map(l=>l.replace(/([가-힣])\s+(?=[가-힣])/g,'$1').replace(/\s+/g,' ').trim())
+    .filter(Boolean).join('\n');
+}
+function grab(lines, label){
+  const re = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '[^\\d(\\-]*([\\(]?-?[\\d,]+[\\)]?)');
+  for(const ln of lines){
+    if(!ln.includes(label)) continue;
+    const m = re.exec(ln);
+    if(m){ const v = toNum(m[1]); if(!isNaN(v)) return v; }
+  }
+  return null;
+}
+function minorFromRRN(rrn){
+  const m = /^(\d{2})(\d{2})(\d{2})-?([1-8])/.exec(rrn); if(!m) return null;
+  const g = m[4];
+  const century = (g==='1'||g==='2'||g==='5'||g==='6') ? 1900 : 2000;
+  const b = new Date(century + +m[1], +m[2]-1, +m[3]);
+  const now = new Date();
+  let age = now.getFullYear() - b.getFullYear();
+  const bd = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+  if(now < bd) age--;
+  return {age, minor: age < 19};
+}
+
+function parseBalance(text){
+  const lines = text.split('\n');
+  if(!lines.some(l=>l.includes('자본총계')||l.includes('자산총계'))) return false;
+  const eq   = grab(lines,'자본총계');
+  const asset= grab(lines,'자산총계');
+  const liab = grab(lines,'부채총계');
+  const cap  = grab(lines,'자본금');
+  const capR = grab(lines,'자본잉여금');
+  const ernR = grab(lines,'이익준비금');
+  const undist = grab(lines,'미처분이익잉여금');
+
+  const net = (eq!==null) ? eq : ((asset!==null&&liab!==null) ? asset-liab : null);
+  if(net===null) return false;
+  setMoney('netAsset', net);
+  if(cap!==null)  setMoney('capital', cap);
+  if(capR!==null) setMoney('capRes', capR);
+  if(ernR!==null) setMoney('ernRes', ernR);
+
+  logLine('ok', `재무상태표 인식 — 순자산 ${wonS(net)} / 자본금 ${wonS(cap||0)} / 자본잉여금 ${wonS(capR||0)} / 이익준비금 ${wonS(ernR||0)}`);
+  if(undist!==null) logLine('no', `참고: 미처분이익잉여금 ${wonS(undist)}원`);
+  if(capR===null) logLine('no', '자본잉여금 항목을 찾지 못했습니다. 자본준비금은 직접 확인하세요.');
+  logLine('no', '※ 자본잉여금을 자본준비금으로 옮겨 담았습니다. 자본잉여금 중 자본준비금이 아닌 항목이 있으면 수정하세요.');
+  return true;
+}
+
+function parseShareholders(text){
+  const lines = text.split('\n');
+  const found = [];
+  const seen = new Set();
+  for(const ln of lines){
+    if(/합계|소계/.test(ln)) continue;
+    const m = /(개인|법인)\s*([가-힣]{2,6})\s*(\d{6})\s*-?\s*(\d{7})/.exec(ln);
+    if(!m) continue;
+    const rrn = m[3]+'-'+m[4];
+    if(seen.has(rrn)) continue;
+    seen.add(rrn);
+    const tail = ln.slice(m.index + m[0].length);
+    const nums = tail.match(/\d[\d,]*(?:\.\d+)?/g) || [];
+    let shares=0, ratio=0;
+    if(nums.length>=2){
+      shares = toNum(nums[nums.length-2]);
+      ratio  = Number(nums[nums.length-1].replace(/,/g,''));
+    }
+    const age = minorFromRRN(rrn);
+    found.push({name:m[2], kind:m[1], shares, ratio, minor: age? age.minor:false, age: age?age.age:null});
+  }
+  if(!found.length) return false;
+
+  const totalShares = found.reduce((a,x)=>a+(x.shares||0),0);
+  const ceo = (/대표자명\s*([가-힣]{2,6})/.exec(text)||[])[1] || '';
+  found.forEach(f=>{ if(!f.ratio && totalShares) f.ratio = Math.round(f.shares/totalShares*10000)/100; });
+
+  SH = found.map(f=>newSh({
+    name:f.name,
+    rel: f.kind==='법인' ? '법인주주' : (f.name===ceo ? '대표이사' : '기타 개인'),
+    ratio: f.ratio,
+    minor: f.minor,
+    nhis: f.minor ? '피부양자' : '지역'
+  }));
+  renderRows();
+
+  if(totalShares) setMoney('coShares', totalShares);
+  const co1 = (/법인명\s*([가-힣A-Za-z0-9()]+)/.exec(text)||[])[1];
+  if(co1) $('#coName').value = co1.replace(/^주식회사/, '주식회사 ');
+  if(ceo) $('#coCeo').value = ceo;
+  const fy = /(\d{4})\s*[.\-]\s*(\d{2})\s*[.\-]\s*(\d{2})\s*~\s*(\d{4})\s*[.\-]\s*(\d{2})\s*[.\-]\s*(\d{2})/.exec(text);
+  if(fy) $('#coFy').value = `${fy[1]}.${fy[2]}.${fy[3]} ~ ${fy[4]}.${fy[5]}.${fy[6]} 사업연도`;
+
+  logLine('ok', `주주 ${found.length}명 인식 — 총 ${wonS(totalShares)}주` + (ceo?` / 대표자 ${ceo}`:''));
+  const minors = found.filter(f=>f.minor);
+  if(minors.length) logLine('er', `미성년 주주 ${minors.length}명 자동 체크: ${minors.map(f=>`${f.name}(만 ${f.age}세)`).join(', ')} — 건강보험 피부양자 탈락 여부를 반드시 확인하세요.`);
+  logLine('no', '건강보험 자격(직장/지역/피부양자)과 기타 금융소득은 자동 판별할 수 없으니 직접 지정하세요.');
+  return true;
+}
+
+async function readPdf(file){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  let txt = '';
+  for(let i=1;i<=pdf.numPages;i++){
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
+    let lastY = null, line = '';
+    tc.items.forEach(it=>{
+      const y = Math.round(it.transform[5]);
+      if(lastY!==null && Math.abs(y-lastY) > 3){ txt += line + '\n'; line = ''; }
+      line += it.str + ' ';
+      lastY = y;
+    });
+    txt += line + '\n';
+  }
+  return txt;
+}
+
+async function ingest(text, label){
+  const t = normalizeText(text);
+  if(!t.trim()){ logLine('er', `${label}: 텍스트를 추출하지 못했습니다 (이미지 스캔본일 수 있습니다).`); return; }
+  const a = parseBalance(t);
+  const b = parseShareholders(t);
+  if(!a && !b) logLine('er', `${label}: 인식할 수 있는 항목을 찾지 못했습니다. 붙여넣기로 시도해 보세요.`);
+  compute();
+}
+
+async function handleFiles(files){
+  if(typeof pdfjsLib!=='undefined')
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  for(const f of files){
+    logLine('no', `${f.name} 읽는 중…`);
+    try{
+      const text = /\.pdf$/i.test(f.name) ? await readPdf(f) : await f.text();
+      await ingest(text, f.name);
+    }catch(e){
+      logLine('er', `${f.name}: 읽기 실패 — ${e.message}`);
+    }
+  }
+}
+
+$('#btnPick').addEventListener('click', ()=>$('#fileIn').click());
+$('#fileIn').addEventListener('change', e=>{ $('#importLog').innerHTML=''; handleFiles(e.target.files); });
+$('#btnParse').addEventListener('click', ()=>{
+  $('#importLog').innerHTML='';
+  const v = $('#pasteIn').value;
+  if(!v.trim()){ logLine('er','붙여넣은 내용이 없습니다.'); return; }
+  ingest(v, '붙여넣기');
+});
+const dz = $('#drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e=>{ $('#importLog').innerHTML=''; handleFiles(e.dataTransfer.files); });
 
 SH=[newSh({rel:'대표이사'}),newSh({rel:'배우자'})];
 setType('regular');
