@@ -348,7 +348,10 @@ table.cmp .okc{color:var(--green)}
     <input type="file" id="fileIn" accept="application/pdf,.txt" multiple hidden>
     <p class="small">PDF가 이미지 스캔본이면 인식되지 않습니다. 그럴 땐 한글·엑셀에서 표를 복사해 아래에 붙여넣으세요.</p>
     <textarea id="pasteIn" rows="3" placeholder="재무상태표 또는 주식등변동상황명세서 내용을 붙여넣으세요"></textarea>
-    <div style="margin-top:8px"><button class="btn btn-solid btn-sm" id="btnParse">붙여넣은 내용 읽기</button></div>
+    <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-solid btn-sm" id="btnParse">붙여넣은 내용 읽기</button>
+      <button class="btn btn-ghost btn-sm" id="btnRaw">추출된 텍스트 보기</button>
+    </div>
   </div>
   <div class="log" id="importLog"></div>
 </section>
@@ -1670,6 +1673,8 @@ function parseBalance(text){
 
   logLine('ok', `재무상태표 인식 — 순자산 ${wonS(net)} / 자본금 ${wonS(cap||0)} / 자본잉여금 ${wonS(capR||0)} / 이익준비금 ${wonS(ernR||0)}`);
   if(undist!==null) logLine('no', `참고: 미처분이익잉여금 ${wonS(undist)}원`);
+  if(net>0 && net<100000)
+    logLine('er', '금액 자릿수가 비정상적으로 작습니다. PDF 글자가 쪼개져 추출된 경우일 수 있으니 [추출된 텍스트 보기]로 확인하거나 붙여넣기로 다시 시도하세요.');
   if(capR===null) logLine('no', '자본잉여금 항목을 찾지 못했습니다. 자본준비금은 직접 확인하세요.');
   logLine('no', '※ 자본잉여금을 자본준비금으로 옮겨 담았습니다. 자본잉여금 중 자본준비금이 아닌 항목이 있으면 수정하세요.');
   return true;
@@ -1712,7 +1717,7 @@ function parseShareholders(text){
   renderRows();
 
   if(totalShares) setMoney('coShares', totalShares);
-  const co1 = (/법인명\s*([가-힣A-Za-z0-9()]+)/.exec(text)||[])[1];
+  const co1 = (/법인명\s*([가-힣A-Za-z0-9]+)/.exec(text)||[])[1];
   if(co1) $('#coName').value = co1.replace(/^주식회사/, '주식회사 ');
   if(ceo) $('#coCeo').value = ceo;
   const fy = /(\d{4})\s*[.\-]\s*(\d{2})\s*[.\-]\s*(\d{2})\s*~\s*(\d{4})\s*[.\-]\s*(\d{2})\s*[.\-]\s*(\d{2})/.exec(text);
@@ -1732,20 +1737,32 @@ async function readPdf(file){
   for(let i=1;i<=pdf.numPages;i++){
     const page = await pdf.getPage(i);
     const tc = await page.getTextContent();
-    let lastY = null, line = '';
-    tc.items.forEach(it=>{
-      const y = Math.round(it.transform[5]);
-      if(lastY!==null && Math.abs(y-lastY) > 3){ txt += line + '\n'; line = ''; }
-      line += it.str + ' ';
+    const items = tc.items.filter(it => it.str !== '');
+    let line = '', lastY = null, prevEnd = null;
+    for(const it of items){
+      const x = it.transform[4], y = it.transform[5];
+      const fs = Math.abs(it.transform[0]) || 10;
+      // 줄바꿈: y 좌표가 글자 높이의 절반 이상 벌어지면 새 줄
+      if(lastY !== null && Math.abs(y - lastY) > fs*0.5){
+        txt += line + '\n'; line = ''; prevEnd = null;
+      }
+      // 띄어쓰기: 앞 글자 끝과 x 간격이 벌어질 때만 공백 삽입
+      // (한글 PDF는 글자를 하나씩 내보내는 경우가 많아, 무조건 공백을 넣으면
+      //  10,000,000 이 "1 0 , 0 0 0 , 0 0 0" 으로 쪼개진다)
+      if(prevEnd !== null && x - prevEnd > fs*0.25) line += ' ';
+      line += it.str;
+      prevEnd = x + (it.width || 0);
       lastY = y;
-    });
+    }
     txt += line + '\n';
   }
   return txt;
 }
 
+let LAST_TEXT = '';
 async function ingest(text, label){
   const t = normalizeText(text);
+  LAST_TEXT = t;
   if(!t.trim()){ logLine('er', `${label}: 텍스트를 추출하지 못했습니다 (이미지 스캔본일 수 있습니다).`); return; }
   const a = parseBalance(t);
   const b = parseShareholders(t);
@@ -1767,6 +1784,12 @@ async function handleFiles(files){
   }
 }
 
+$('#btnRaw').addEventListener('click', ()=>{
+  if(!LAST_TEXT){ logLine('er','아직 읽어들인 파일이 없습니다.'); return; }
+  $('#pasteIn').value = LAST_TEXT;
+  $('#pasteIn').rows = 14;
+  logLine('no','추출된 텍스트를 아래 칸에 표시했습니다. 잘못 붙은 부분을 직접 고친 뒤 [붙여넣은 내용 읽기]를 누르면 다시 인식합니다.');
+});
 $('#btnPick').addEventListener('click', ()=>$('#fileIn').click());
 $('#fileIn').addEventListener('change', e=>{ $('#importLog').innerHTML=''; handleFiles(e.target.files); });
 $('#btnParse').addEventListener('click', ()=>{
