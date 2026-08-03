@@ -317,7 +317,8 @@ table.cmp .okc{color:var(--green)}
   .no-print{display:none!important}
   .grid{grid-template-columns:1fr;gap:0}
   .rail{position:static}
-  .panel,.sh-card,.step{break-inside:avoid;page-break-inside:avoid}
+  .panel,.sh-card{break-inside:avoid;page-break-inside:avoid}
+  .step-head{break-after:avoid;page-break-after:avoid}
   .panel-head{background:#0E4230!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .gseg,.step-no,.gkey-sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   input,select{border-color:#ccc!important}
@@ -1809,6 +1810,14 @@ window.addEventListener('afterprint', ()=>{ document.body.className=''; });
    워드(.doc) 다운로드 — 상호·주주·금액·날짜가 채워진 상태로
    ══════════════════════════════════════════ */
 function wordDocHtml(bodyHtml, title){
+  // Plain CSS page-break-after is not reliably honored by Word's HTML import engine,
+  // so insert an explicit MSO page-break marker before every document except the first —
+  // this is the same markup Word itself emits for a manual page break.
+  let n = 0;
+  const body = bodyHtml.replace(/<div class="doc">/g, m => {
+    n++;
+    return (n === 1 ? '' : `<br clear=all style='mso-special-character:line-break;page-break-before:always'>`) + m;
+  });
   const css = `
     body{font-family:'Batang','바탕','Malgun Gothic',serif;font-size:11pt;line-height:1.9;color:#111}
     .doc{page-break-after:always;margin-bottom:26pt}
@@ -1837,7 +1846,7 @@ function wordDocHtml(bodyHtml, title){
   <head><meta charset='utf-8'><title>${title}</title>
   <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
   <style>${css}</style></head>
-  <body>${bodyHtml}</body></html>`;
+  <body>${body}</body></html>`;
 }
 $('#btnWordDocs').addEventListener('click', ()=>{
   const out = $('#docOut').innerHTML;
